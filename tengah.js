@@ -18,7 +18,7 @@
     for (let i = 0, g = 0; i < toko.length; g++) { const n = g % 2 ? 2 : 3; baris.push(toko.slice(i, i + n)); i += n; }
     const jy = (h - 150) / Math.max(1, baris.length - 1), a = Math.min(76, 76), b = Math.min(38, jy * .46); let tanah = '', rumah = '', n = 0; baris.forEach((r, g) => { if (r.length < 3) tanah += pohon(26, 104 + g * jy, 1.1) + pohon(w - 28, 112 + g * jy, 1.1); });
     baris.forEach((r, g) => r.forEach(([t, i], j) => {
-      const x = w / 2 + (j - (g % 2 ? .5 : 1)) * 156, y = 98 + g * jy, o = S.own[i], c = o && C[S.players[o.p].c].color, buka = E.isOpen(S, i);
+      const x = w / 2 + (j - (r.length - 1) / 2) * 156, y = 98 + g * jy, o = S.own[i], c = o && C[S.players[o.p].c].color, buka = E.isOpen(S, i);
       if (o) { n++; const u = 118 + o.lv * 11; tanah += wajik(x, y + 9, a, b, `color-mix(in srgb,${c} 78%,#000)`) + wajik(x, y, a, b, `color-mix(in srgb,${c} 52%,#fff)`); rumah += `<div class="rmh" style="${letak(x - u / 2, y - u * .86, u, u * 1.17)}">${Tema.iso(t.id)}</div>`; }
       else tanah += wajik(x, y + 6, a, b, '#8ccf7d') + wajik(x, y, a, b, '#b4e3a4') + (buka ? wajik(x, y, a * .62, b * .62, 'none', 'stroke="#fff" stroke-width="5" stroke-dasharray="12 9"') : pohon(x - 24, y + 6, .8) + pohon(x + 22, y + 12, .95));
     }));
