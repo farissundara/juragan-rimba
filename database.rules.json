@@ -1,0 +1,40 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && $code.matches(/^[A-Z0-9]{6}$/)",
+        ".write": "auth != null && $code.matches(/^[A-Z0-9]{6}$/) && ((!data.exists() && newData.child('host').val() === auth.uid && newData.child('state').val() === 'lobby' && newData.child('seats/s0/u').val() === auth.uid && !newData.child('moves').exists()) || (data.exists() && !newData.exists() && (data.child('host').val() === auth.uid || data.child('at').val() < now - 86400000)))",
+        ".validate": "newData.hasChildren(['host', 'at', 'state', 'seats'])",
+        "host": { ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())" },
+        "at": { ".validate": "newData.val() === now || newData.val() === data.val()" },
+        "state": {
+          ".write": "data.parent().child('host').val() === auth.uid && data.val() === 'lobby'",
+          ".validate": "newData.val() === 'lobby' || newData.val() === 'play'"
+        },
+        "rounds": { ".write": "data.parent().child('host').val() === auth.uid && !data.exists()", ".validate": "newData.isNumber() && newData.val() >= 4 && newData.val() <= 20" },
+        "seed": { ".write": "data.parent().child('host').val() === auth.uid && !data.exists()", ".validate": "newData.isNumber()" },
+        "seats": {
+          "$s": {
+            ".write": "auth != null && root.child('rooms/' + $code + '/state').val() === 'lobby' && ((!data.exists() && newData.child('u').val() === auth.uid) || (data.child('u').val() === auth.uid && (!newData.exists() || newData.child('u').val() === auth.uid)))",
+            ".validate": "$s.matches(/^s[0-3]$/) && newData.hasChildren(['u', 'c'])",
+            "u": { ".validate": "newData.isString() && newData.val().length <= 128" },
+            "c": { ".validate": "newData.isString() && newData.val().matches(/^(arga|bimo|wira|raras|gora)$/)" },
+            "$x": { ".validate": false }
+          }
+        },
+        "moves": {
+          "$m": {
+            ".write": "auth != null && !data.exists() && newData.child('u').val() === auth.uid && root.child('rooms/' + $code + '/state').val() === 'play' && (root.child('rooms/' + $code + '/seats/s0/u').val() === auth.uid || root.child('rooms/' + $code + '/seats/s1/u').val() === auth.uid || root.child('rooms/' + $code + '/seats/s2/u').val() === auth.uid || root.child('rooms/' + $code + '/seats/s3/u').val() === auth.uid)",
+            ".validate": "$m.matches(/^m[0-9]{5}$/) && newData.hasChildren(['u', 'a'])",
+            "u": { ".validate": "newData.isString()" },
+            "a": { ".validate": "newData.isString() && newData.val().length <= 60" },
+            "$x": { ".validate": false }
+          }
+        },
+        "$x": { ".validate": false }
+      }
+    }
+  }
+}

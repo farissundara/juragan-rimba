@@ -1,0 +1,21 @@
+// Cerita Petualangan. Tiap babak: a = sebelum main, b = kalau menang, c = kalau belum menang. Pembicara 'me' adalah karakter pemain.
+window.CERITA = [
+  { a: [['bimo', 'Assalamualaikum! Jadi kamu yang mau buka usaha di Pasar Kampung?'], ['me', 'Waalaikumsalam. Betul. Modalku kecil, tapi niatku memberi manfaat.'], ['bimo', 'Bagus. Ayo berlomba dengan sehat. Yang kalah belajar dari yang menang.']],
+    b: [['bimo', 'Tokomu ramai, dan tidak ada pembeli yang kecewa. Aku ikut senang.'], ['me', 'Terima kasih sudah menemani dari awal.']], c: [['bimo', 'Jangan patah semangat. Tokoku dulu juga sepi. Coba lagi, ya.']] },
+  { a: [['raras', 'Pasar makin ramai. Aku buka di sebelah kiri, Gora di sebelah kanan.'], ['gora', 'Awas, aku jalannya cepat!'], ['me', 'Rezeki sudah ada yang mengatur. Aku kerjakan bagianku sebaik mungkin.']],
+    b: [['gora', 'Kencang juga kamu! Oh ya, ada pedagang baru. Timbangannya aneh.'], ['raras', 'Banyak ibu-ibu mengeluh belanjaannya kurang. Hati-hati.']], c: [['raras', 'Kamu sudah hampir. Pelangganmu masih menunggu.']] },
+  { a: [['rubi', 'Satu kilo di tokoku memang agak ringan. Siapa yang mau memeriksa?'], ['me', 'Aku. Pembeli berhak atas timbangan yang pas.'], ['rubi', 'Lucu. Orang jujur tidak pernah kaya, tahu?']],
+    b: [['rubi', 'Pembeliku pindah semua ke tokomu...'], ['me', 'Perbaiki timbanganmu, dan mereka akan kembali. Aku bantu.'], ['rubi', 'Sebelum itu, dengar. Aku hanya suruhan. Yang menimbun barang ada di kota.']], c: [['rubi', 'Lihat? Timbangan ringan, kantong berat. Kembalilah kalau berani.']] },
+  { a: [['wira', 'Selamat datang di Kota Niaga. Aku sudah menghitung semua kemungkinan.'], ['arga', 'Dan aku sudah menandai tempat terbaiknya.'], ['me', 'Kalau begitu, ayo kita lihat rencana siapa yang bertahan.']],
+    b: [['wira', 'Kamu menepati semua perjanjianmu. Itu tidak masuk hitunganku.'], ['arga', 'Kota butuh orang sepertimu. Harga beras sedang aneh.']], c: [['wira', 'Rencanamu bagus, tapi kurang satu langkah. Coba lagi.']] },
+  { a: [['gora', 'Bazar besar! Semua orang turun ke jalan!'], ['raras', 'Tapi gudang di ujung kota terkunci rapat. Isinya penuh.'], ['me', 'Kita berdagang dulu dengan baik. Setelah itu kita cari tahu.']],
+    b: [['raras', 'Aku sudah tahu pemilik gudang itu. Namanya Tuan Timbun.']], c: [['gora', 'Bazar berikutnya pasti ada. Siapkan daganganmu!']] },
+  { a: [['timbun', 'Beras, minyak, obat. Semua ada di gudangku. Semua menunggu harga naik.'], ['me', 'Warga butuh sekarang, bukan nanti.'], ['timbun', 'Justru karena mereka butuh, harganya bagus.']],
+    b: [['timbun', 'Gudangku penuh, tapi tidak ada yang mau membeli dariku lagi.'], ['me', 'Buka pintunya. Jual dengan harga wajar, orang akan percaya lagi.'], ['timbun', 'Baiklah. Tapi hati-hati di pelabuhan. Modalku dulu dari Baron, dan bunganya mencekik.']], c: [['timbun', 'Barang langka, harga naik. Itu saja rumusnya.']] },
+  { a: [['bimo', 'Pelabuhan ini dulu ramai. Sekarang banyak toko tutup karena utang.'], ['wira', 'Semua catatan utangnya menuju satu nama.'], ['me', 'Kita mulai dari sini. Catat semuanya dengan rapi.']],
+    b: [['wira', 'Catatanmu rapi. Ini bukti yang kita perlukan.']], c: [['bimo', 'Pelan-pelan saja. Yang penting catatannya benar.']] },
+  { a: [['arga', 'Badai datang, dan kami bertiga tidak akan mengalah.'], ['raras', 'Kalau kamu sanggup melewati kami, kamu sanggup menghadapi Baron.'], ['me', 'Terima kasih sudah melatihku.']],
+    b: [['arga', 'Kamu siap. Kami semua di belakangmu.'], ['gora', 'Bebaskan pelabuhan ini!']], c: [['arga', 'Badai menguji akar, bukan daun. Ulangi lagi.']] },
+  { a: [['baron', 'Akhirnya kamu datang. Aku bisa meminjamimu berapa saja.'], ['me', 'Dan mengambil jauh lebih banyak dari yang kamu berikan.'], ['baron', 'Mereka sendiri yang tanda tangan. Mari kita lihat berapa lama kamu bertahan.']],
+    b: [['baron', 'Mereka melunasi pokoknya, lalu tidak ada lagi yang meminjam dariku...'], ['me', 'Hapus bunganya. Pinjamkan untuk menolong, atau ikut berbagi untung dan rugi.'], ['raras', 'Lihat, toko-toko di pelabuhan buka lagi!'], ['bimo', 'Alhamdulillah. Pulanglah, juragan. Kampung menunggumu.']], c: [['baron', 'Semua orang akhirnya butuh uangku. Kamu juga.']] },
+];
