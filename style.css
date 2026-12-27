@@ -482,3 +482,9 @@ button.lapang{display:block;padding:0;overflow:hidden;font:inherit;color:#1d1d1f
 @media(prefers-reduced-motion:reduce){.mid .fin.nyala{animation:none;box-shadow:0 0 0 4px #0a7a4a45}}
 /* iPhone (WebKit) menghitung lebar gambar dari tinggi barisnya, jadi ukurannya harus ditulis */
 .bars .plc{width:46px;height:39px}.list .plc{width:52px;height:44px}.lcn svg{width:40px;height:40px}
+/* tombol X: selalu terlihat di sudut kanan atas, juga saat isinya digulir */
+.lbr{position:relative;display:flex;flex-direction:column;width:100%;max-width:440px;max-height:100%;min-height:0}.lbr>.box{flex:0 1 auto;min-height:0;max-width:none}.lbr:has(>.bpeta){max-width:min(760px,calc((100dvh - 20px)*.72))}
+.tutup{width:40px;height:40px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#fff;color:#1d1d1f;box-shadow:0 0 0 1px #00000012,0 4px 14px #00000030;cursor:pointer;position:relative}.tutup::after{content:"";position:absolute;inset:-5px}.tutup svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}.tutup:active{scale:.93}
+.lbr>.tutup{position:absolute;right:10px;top:10px;z-index:3}.adax>.box>h2:first-child,.adax>.box>.kind:first-child{padding-right:44px}.adax>.box>.hd:first-child,.adax>.box>.rhead:first-child{padding-right:58px}
+.tpx{position:sticky;top:12px;height:0;z-index:6;display:flex;justify-content:flex-end}.nav{padding-right:52px;min-height:42px}
+.pta>.tutup{z-index:4;place-self:start end;margin:5px 5px 0 0}
