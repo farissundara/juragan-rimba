@@ -20,7 +20,7 @@
       skill2: ['Intai Pasar', 'Ganti ketiga kartu langkahmu, dan kejadianmu berikutnya, di kartu atau tempat umum, pasti kabar baik.', 4],
       weak: ['Kurang luwes', 'Modal dari Kantor Pusat Rp20 jt lebih kecil.'],
       up: .82, hq: -20 },
-    raras: { name: 'Raras', animal: 'Rusa', title: 'Sang Pembawa Makna', type: 'INFJ', color: '#d9780f',
+    raras: { name: 'Raras', animal: 'Rusa', title: 'Sang Pencerita', type: 'INFJ', color: '#d9780f',
       trait: ['Pandai Bercerita', 'Pemasukan usahamu 10% lebih tinggi.'],
       skill: ['Cerita Menyentuh', 'Kepercayaan naik 2, lalu dapat Rp3 jt untuk tiap kepercayaanmu, paling banyak Rp75 jt. Pemasukan naik separuh sampai giliranmu berikutnya.', 5],
       skill2: ['Rangkul Warga', 'Sedekah Rp30 jt untuk warga kota. Kepercayaan naik 3 dan satu usahamu ramai putaran depan.', 6],

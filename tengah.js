@@ -1,9 +1,8 @@
-// Isi bagian tengah papan klasik. Empat pilihan, semuanya membaca keadaan permainan yang sedang berjalan.
+// Isi bagian tengah papan klasik. Tiga pilihan, semuanya membaca keadaan permainan yang sedang berjalan.
 // Ukuran huruf mengikuti --u (tinggi papan), supaya tetap terbaca saat seluruh papan terlihat.
 (function () {
   const DAFTAR = [
     ['kota', 'Kota Tumbuh', 'Bangunan muncul dan membesar tiap ada usaha dibuka.'],
-    ['balap', 'Balapan Juragan', 'Siapa yang paling tinggi nilainya sekarang.'],
     ['panggung', 'Panggung Cerita', 'Tempat yang sedang didatangi, lengkap dengan cuacanya.'],
     ['musim', 'Lingkar Musim', 'Putaran, musim, bidang ramai, dan toko yang segera buka.'],
   ];
@@ -25,16 +24,6 @@
     return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="M0 0h${w}v${h}H0z" fill="#f1e6c8"/>${tanah}</svg>${rumah}${n ? '' : '<p class="tgw">Kota ini<br>menunggu<br>usahamu</p>'}`;
   }
 
-  // Balapan Juragan: tinggi menara mengikuti nilai tiap pemain
-  function balap(k, w, h) {
-    const { S, C, E, Art } = k, nilai = S.players.map((_, i) => E.score(S, i)), atas = Math.max(1, ...nilai), n = nilai.length, l = (w - 28) / n, tk = Math.min(l * 1.28, 250), dasar = h - 74, ruang = dasar - tk - 150, lantai = Math.max(0, Math.min(...nilai) * .6);
-    const juara = nilai.indexOf(Math.max(...nilai)), seri = nilai.filter((x) => x === nilai[juara]).length > 1;
-    const garis = [0, 1, 2, 3].map((g) => `<path d="M0 ${f1(dasar - 50 - ruang * g / 3)}H${w}" stroke="#fff" stroke-width="4" stroke-dasharray="4 14" stroke-linecap="round" opacity=".8"/>`).join('');
-    const menara = S.players.map((p, i) => { const t = 56 + ruang * Math.max(0, nilai[i] - lantai) / Math.max(1, atas - lantai), x = 14 + i * l, m = Math.min(12, l * .07), c = C[p.c].color;
-      return `<div class="mnr ${n > 3 ? 'tgk' : ''}" style="${letak(x + m, dasar - t, l - 2 * m, t)};--k:${c}"><b>${nilai[i]}</b></div><div class="org ${i === S.turn ? 'on' : ''}" style="${letak(x, dasar - t - tk * .95, l, tk)}">${Art.full(p.c)}</div>`; }).join('');
-    return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="M0 0h${w}v${h}H0z" fill="#cfeefb"/><g fill="#fff" opacity=".9"><path d="M40 150q0-22 24-22 8-20 30-16 20 2 24 20 26 0 26 18z"/><path d="M320 210q0-20 22-20 8-18 28-14 18 2 22 18 24 0 24 16z"/></g>${garis}<path d="M0 ${dasar - 12}h${w}v${h - dasar + 12}H0z" fill="#8fd481"/></svg>${menara}<p class="jdt">${seri ? 'Masih imbang' : C[S.players[juara].c].name + ' memimpin'}</p>`;
-  }
-
   // Panggung Cerita: tempat pemain sekarang, langit mengikuti kabar kota dan musim
   function panggung(k, w, h) {
     const { S, C, E, Art, Place, T, view, rp, fx, scene } = k, pos = view[S.turn], t = T[pos], o = S.own[pos], tutup = t.k === 'biz' && !E.isOpen(S, pos), c = o && C[S.players[o.p].c], ada = view.map((v, i) => [v, i]).filter(([v]) => v === pos).map(([, i]) => i).sort((a) => (a === S.turn ? -1 : 1)).slice(0, 3);
@@ -53,9 +42,8 @@
     const baris = [['Lebih ramai', bid.map(([n, c]) => `<i style="--k:${c}">${n.split(' ')[0]}</i>`).join('')], ['Ganti musim', ganti ? `${ganti} putaran lagi` : 'Musim terakhir'], ['Segera buka', baru ? `${T[baru].short}, putaran ${S.lock[baru]}` : 'Semua sudah buka']];
     return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="M0 0h${w}v${h}H0z" fill="${campur(warna,20,'#fff')}"/><circle cx="${cx}" cy="${cy}" r="${f1(r1 + 12)}" fill="#fff"/>${juring}<circle cx="${cx}" cy="${cy}" r="${f1(126 * kc)}" fill="${warna}"/><g transform="translate(${cx} ${f1(cy - 34 * kc)}) scale(${kc})">${LB[kini]}</g></svg><p class="nms" style="top:${f1(cy + 26 * kc)}px;font-size:${44 * kc}px">${nama}</p><dl style="top:${f1(cy + r1 + 24)}px">${baris.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
   }
-  const ISI = { kota, balap, panggung, musim };
+  const ISI = { kota, panggung, musim };
   const contoh = { kota: '<path d="M0 0h120v80H0z" fill="#f1e6c8"/><g><path d="M60 6l26 13-26 13-26-13zM30 26l26 13-26 13L4 39zM90 26l26 13-26 13-26-13zM60 46l26 13-26 13-26-13z" fill="#b4e3a4"/><path d="M30 26l26 13-26 13L4 39z" fill="#f0a0a8"/><path d="M60 46l26 13-26 13-26-13z" fill="#a9a4ea"/></g><path d="M18 40l12 6V26l-12-6z" fill="#ffc62e"/><path d="M42 40l-12 6V26l12-6z" fill="#d99a00"/><path d="M18 20l12-6 12 6-12 6z" fill="#ffe79a"/><path d="M46 60l14 7V37l-14-7z" fill="#fff"/><path d="M74 60l-14 7V37l14-7z" fill="#cfd3de"/><path d="M46 30l14-7 14 7-14 7z" fill="#7a70e0"/>',
-    balap: '<path d="M0 0h120v80H0z" fill="#cfeefb"/><path d="M0 70h120v10H0z" fill="#8fd481"/><rect x="14" y="44" width="26" height="28" rx="4" fill="#1f8a55"/><rect x="47" y="28" width="26" height="44" rx="4" fill="#5a4fcf"/><rect x="80" y="54" width="26" height="18" rx="4" fill="#d9780f"/><circle cx="27" cy="33" r="9" fill="#4a4a55"/><circle cx="60" cy="17" r="9" fill="#9aa3b8"/><circle cx="93" cy="43" r="9" fill="#c98548"/>',
     panggung: '<path d="M0 0h120v80H0z" fill="#bfe8fb"/><circle cx="98" cy="16" r="8" fill="#fff3b8"/><path d="M0 52q30-16 60-4t60-4v36H0z" fill="#46a877"/><path d="M0 66h120v14H0z" fill="#e8c283"/><path d="M38 34h44v34H38z" fill="#fff"/><path d="M34 26h52l5 12H29z" fill="#e4572e"/><path d="M54 48h12v20H54z" fill="#5b2b3a"/><circle cx="94" cy="52" r="7" fill="#4a4a55"/><path d="M86 60h16v14H86z" fill="#1f8a55"/>',
     musim: `<path d="M0 0h120v80H0z" fill="#e6dff7"/><circle cx="60" cy="40" r="35" fill="#fff"/>${[['#7a5bd0', 0], ['#e0a100', 1], ['#1c9bd1', 2]].map(([c, i]) => `<circle cx="60" cy="40" r="28" fill="none" stroke="${c}" stroke-width="10" stroke-dasharray="55 121" stroke-dashoffset="${-58.6 * i}"/>`).join('')}<path d="M64 28a13 13 0 1 0 9 20 11 11 0 0 1-9-20z" fill="#7a5bd0"/>` };
   window.Tengah = { DAFTAR, isi: (id, k, w, h) => (ISI[id] || kota)(k, w, h), contoh: (id) => `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${contoh[id]}</svg>` };
