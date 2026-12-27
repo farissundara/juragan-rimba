@@ -321,7 +321,7 @@
     if (!modal.hidden) { const w = setInterval(() => { if (mine !== run) clearInterval(w); else if (modal.hidden) { clearInterval(w); pump(); } }, 200); return; }
     go(E.bot(S));
   }
-  function open(s) { run++; clearTimeout(timer); hide(); busy = false; dest = -1; landed = false; picking = false; lesson = null; passed = -1; S = s; if (s && !s.net) cfg.game = s; view = s ? s.players.map((p) => p.pos) : []; save(); draw(); if (s) pump(); scrollTo(0, 0); }
+  function bukaGame(s) { run++; clearTimeout(timer); hide(); busy = false; dest = -1; landed = false; picking = false; lesson = null; passed = -1; S = s; if (s && !s.net) cfg.game = s; view = s ? s.players.map((p) => p.pos) : []; save(); draw(); if (s) pump(); scrollTo(0, 0); }
   function play(kind) {
     const seed = (Date.now() ^ (Math.random() * 1e9)) | 0; let o;
     if (kind === 'adv') o = { seats: E.stageSeats(stage, cfg.me), rounds: STAGES[stage].rounds };
@@ -333,7 +333,7 @@
       for (let i = f.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [f[i], f[j]] = [f[j], f[i]]; }
       o = { seats: [{ c: cfg.me }, ...mau.map((c) => ({ c: c || f.pop(), bot: true, lv: cfg.lv }))], rounds: ROUNDS[cfg.foes + 1] };
     }
-    const s = E.create({ ...o, seed: kind === 'pekan' ? 7919 * (pkn + 3) : seed }); s.kind = kind; if (kind === 'pekan') s.pekan = pkn; if (kind === 'adv') s.stage = stage; cfg.ms = 0; open(s);
+    const s = E.create({ ...o, seed: kind === 'pekan' ? 7919 * (pkn + 3) : seed }); s.kind = kind; if (kind === 'pekan') s.pekan = pkn; if (kind === 'adv') s.stage = stage; cfg.ms = 0; bukaGame(s);
   }
   setInterval(() => { if (S && S.phase !== 'over' && !document.hidden) cfg.ms += 1000; }, 1000);
   // --- online ---
@@ -350,7 +350,7 @@
   function onroom() {
     const R = Net.room;
     if (S && S.net) {
-      if (!R) { if (S.phase !== 'over') { note = 'Pembuat ruang menutup permainan.'; page = 'online'; cfg.room = null; Net.stop(); open(null); } return; }
+      if (!R) { if (S.phase !== 'over') { note = 'Pembuat ruang menutup permainan.'; page = 'online'; cfg.room = null; Net.stop(); bukaGame(null); } return; }
       if (Object.keys(R.moves || {}).length - S.net.n > 8) S = null; // lama tertinggal: susul langsung, tanpa animasi satu per satu
       else { pull((m) => { queue.push(m); lastMove = Date.now(); }); return void drain(); }
     }
@@ -360,7 +360,7 @@
       S.net = { me, n: 0, uids: seats.map(([, , u]) => u) };
       // susul langkah yang sudah lewat tanpa animasi, misalnya setelah halaman dimuat ulang
       pull((m) => { const a = parse(m); if (a && S.phase !== 'over' && allowed(m, a)) { E.act(S, a); if (a.t === 'final') S.last = 1; } });
-      queue = []; draining = false; sent = false; away = {}; lastMove = Date.now(); cfg.ms = 0; cfg.room = Net.code; note = ''; return open(S);
+      queue = []; draining = false; sent = false; away = {}; lastMove = Date.now(); cfg.ms = 0; cfg.room = Net.code; note = ''; return bukaGame(S);
     }
     if (R && Net.jenis && !wait1 && cfg.room !== Net.code) { cfg.room = Net.code; save(); }
     if (!R && !S && page === 'online' && !wait1) { note = 'Ruang ditutup.'; Net.stop(); }
@@ -377,7 +377,7 @@
     if (cfg.ms > LIMIT && S.round < S.rounds && !S.last) return doit({ t: 'final' });
     if (S.turn !== 0 && Date.now() - lastMove > (away[S.turn] ? GONE : IDLE)) { const t = S.turn; doit(E.bot(S)); away[t] = 1; }
   }, 1000);
-  async function net(f) { note = ''; wait1 = true; redraw(); try { await f(); } catch (e) { note = /permission/i.test(e.message) ? 'Ruang ini tidak bisa dimasuki.' : /popup-closed/.test(e.code) ? 'Login dibatalkan.' : e.code ? 'Koneksi bermasalah, coba lagi.' : e.message; } wait1 = false; redraw(); }
+  async function net(f) { note = ''; wait1 = true; redraw(); try { await f(); } catch (e) { note = /permission/i.test(e.message) ? 'Ruang ini tidak bisa dimasuki.' : /popup-closed|cancelled-popup/.test(e.code) ? 'Login dibatalkan.' : /popup-blocked|not-supported/.test(e.code) ? 'Browser ini menahan jendela login Google. Buka tautan game langsung di Chrome, lalu coba lagi.' : e.code ? `Koneksi bermasalah, coba lagi. (${e.code})` : e.message; } wait1 = false; redraw(); }
   const NETACT = {
     login: () => net(() => Net.login()), logout: () => net(() => Net.logout()), mkroom: () => net(() => Net.create(cfg.me)),
     masukr: (v) => { invite = v; net(() => Net.join(v, cfg.me)); }, joinroom: () => { invite = $('#code').value; net(() => Net.join(invite, cfg.me)); },
@@ -427,11 +427,11 @@
     if (NETACT[a]) return NETACT[a](v);
     if (a === 'play') return play(v);
     if (a === 'again') { const k = S.kind; if (k === 'pekan') pkn = S.pekan; if (k === 'adv') stage = S.stage; return play(k); }
-    if (a === 'nextstage') { const k = S.stage + 1; open(null); go2('adv'); stage = k; return start(); }
-    if (a === 'resume') return open(cfg.game);
+    if (a === 'nextstage') { const k = S.stage + 1; bukaGame(null); go2('adv'); stage = k; return start(); }
+    if (a === 'resume') return bukaGame(cfg.game);
     if (S && S.net && (a === 'home' || a === 'leave')) { cfg.room = null; if (S.net.me === 0) Net.leave(); else Net.stop(); }
-    if (a === 'home' || a === 'leave') { page = 'home'; return open(null); }
-    if (a === 'kredit') { open(null); return go2('kredit'); }
+    if (a === 'home' || a === 'leave') { page = 'home'; return bukaGame(null); }
+    if (a === 'kredit') { bukaGame(null); return go2('kredit'); }
     if (a === 'learned') { hide(); return pump(); }
     if (a === 'close') return hide();
     if (a === 'help') return help();
@@ -460,7 +460,7 @@
   addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
   const boot = (s) => { if (s && s.cfg) { cfg = { ...cfg, ...s.cfg }; if (!s.cfg.vs || !Papan.DAFTAR.some(([id]) => id === cfg.papan)) cfg.papan = 'klasik'; // versi 13: papan klasik jadi tampilan utama
     cfg.vs = 13; delete cfg.tema;
-    pasang(); if (PAGES[s.page]) page = s.page; } if (cfg.game && cfg.game.v !== 8) cfg.game = null; open(s && s.S && s.S.v === 8 ? s.S : null); };
+    pasang(); if (PAGES[s.page]) page = s.page; } if (cfg.game && cfg.game.v !== 8) cfg.game = null; bukaGame(s && s.S && s.S.v === 8 ? s.S : null); };
   let kept = null; try { kept = JSON.parse(localStorage.getItem(KEY)); if (!kept) { const o = JSON.parse(localStorage.getItem('juragan-rimba-4') || localStorage.getItem('juragan-rimba-3') || localStorage.getItem('juragan-rimba-2')); if (o && o.cfg) kept = { cfg: { stars: o.cfg.stars || [], akad: o.cfg.akad || [], me: o.cfg.me || 'arga' } }; } } catch (e) { /* tidak ada simpanan */ }
   try { boot(kept); } catch (e) { S = null; page = 'home'; cfg.game = null; start(); } // simpanan lama yang rusak
   try {
