@@ -1,0 +1,18 @@
+name: Pasang file game
+on:
+  push:
+    paths: ['.github/workflows/pasang.yml']
+permissions:
+  contents: write
+jobs:
+  pasang:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sf 'https://firestore.googleapis.com/v1/projects/juragan-rimba/databases/(default)/documents/kirim/f495e57452388fa6c6fe4c3839221e95?key=AIzaSyBR6Y4VfSEbMiz7VYQp6-8NqeA2vTJQB7o' | jq -r .fields.b.bytesValue | base64 -d > /tmp/s.tgz
+          echo '2c53ac9412f5e227525ff00026934212e50588d58b9c5f8e114e6ef9ceb54536  /tmp/s.tgz' | sha256sum -c
+          tar xzf /tmp/s.tgz -C .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A && git commit -m 'Pasang Juragan Rimba versi 15' && git push
