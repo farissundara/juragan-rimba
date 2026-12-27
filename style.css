@@ -488,3 +488,11 @@ button.lapang{display:block;padding:0;overflow:hidden;font:inherit;color:#1d1d1f
 .lbr>.tutup{position:absolute;right:10px;top:10px;z-index:3}.adax>.box>h2:first-child,.adax>.box>.kind:first-child{padding-right:44px}.adax>.box>.hd:first-child,.adax>.box>.rhead:first-child{padding-right:58px}
 .tpx{position:sticky;top:12px;height:0;z-index:6;display:flex;justify-content:flex-end}.nav{padding-right:52px;min-height:42px}
 .pta>.tutup{z-index:4;place-self:start end;margin:5px 5px 0 0}
+/* Posisi persaingan: baris keterangan, lencana peringkat, kas, lalu Nilai */
+.sgn{margin:0 0 -3px;text-align:center;font-size:13px;line-height:1.25;color:#4a4a4f}.sgn b{font-weight:700;color:var(--ink)}
+.pl .p{align-content:center}.pl .p em,.pl .p.on em{left:auto;right:-3px;top:-6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#fff!important;color:#3a3a3c!important;font:700 12px/1 Inter,sans-serif!important;box-shadow:0 0 0 1px #0000001f!important}.pl .p em.satu,.pl .p.on em.satu{background:#ffc83d!important;color:#4a3200!important}
+.pl .p small{display:block!important;color:#4a4a4f}.pl .p.pboss small{color:#d5d5da}.pl:not(.n3) .p>.nl{align-items:baseline}
+.pl.n3 .p{grid-template-columns:24px auto!important;justify-content:center;gap:3px 5px;padding:8px 4px 7px}.pl.n3 .p i{width:24px;height:24px;grid-row:1;padding:2px}.pl.n3 .p>.nl{grid-column:1/-1!important;display:grid;gap:2px;justify-items:center;justify-content:center}.pl.n3 .p>.nl b{font-size:13px}
+.pl.five .p{grid-template-columns:20px auto!important;gap:3px;padding:8px 2px 7px!important}.pl.five .p i{width:20px;height:20px}.five .p>b{letter-spacing:-.02em}.five .p small{font-size:11.5px}.pl.five .p em{left:-3px;right:auto}
+@media(max-width:559px){.adegan{height:clamp(220px,calc(100dvh - 388px),560px)}.bpn{--tp:clamp(420px,calc(100dvh - 170px),820px)}}
+@media(min-width:900px){.pl.n3 .p{grid-template-columns:24px minmax(0,1fr) auto!important;padding:9px 16px 9px 12px}.pl.n3 .p>b{justify-self:start}.pl.n3 .p>.nl{grid-column:3!important;grid-row:1;justify-items:end}}
