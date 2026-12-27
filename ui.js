@@ -16,7 +16,7 @@
   const xy = (i) => { const c = BD().cols - 1, r = BD().rows - 1; return i < c ? [c - i, r] : i < c + r ? [0, r - (i - c)] : i < 2 * c + r ? [i - c - r, 0] : [c, i - 2 * c - r]; };
 
   const JENIS = { Q: 'Al-Quran', H: 'Hadits sahih', U: 'Ulama', F: 'Fatwa' };
-  const SEDEKAH = [['Q', 'QS Al-Baqarah: 276', 'Allah menyuburkan sedekah.', 'https://quran.com/id/al-baqarah/275-280'], ['H', 'HR Muslim 2588', 'Sedekah tidak mengurangi harta.', 'https://sunnah.com/muslim:2588']];
+  const SEDEKAH = [['Q', 'QS Al-Baqarah: 276', 'Allah menyuburkan sedekah.', 'https://quran.com/id/al-baqarah/275-280'], ['H', 'HR Muslim 2588', 'Sedekah tidak mengurangi harta.', 'https://hadeethenc.com/id/browse/hadith/5512']];
   const dalil = (L) => `<ul class="dal">${L.map(([j, r, m, u]) => `<li class="d${j}"><em>${JENIS[j]}</em><p>${m}</p><a href="${u}" target="_blank" rel="noopener">${r}</a></li>`).join('')}</ul>`;
   const SILANG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const nav = (t, p) => `<div class="tpx"><button class="tutup" data-a="page" data-v="home" aria-label="Tutup dan kembali ke halaman utama">${SILANG}</button></div><header class="nav"><div><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</div></header>`;
