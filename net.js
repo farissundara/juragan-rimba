@@ -5,9 +5,12 @@
 (function () {
   const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let db = null, auth = null, off = [];
+  // Berkas Firebase (sekitar 100 KB) baru diambil saat main online dibuka, supaya halaman utama cepat tampil.
+  const ambil = (u) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(Error('gagal memuat')); document.head.append(s); });
   const Net = {
     ready: false, user: null, code: null, room: null, onroom: null, onuser: null,
     async init() {
+      if (!window.firebase && window.FIREBASE_BERKAS) for (const u of window.FIREBASE_BERKAS) await ambil(u);
       if (!window.firebase) return window.Undang ? window.Undang(Net) : false;
       const local = ['localhost', '127.0.0.1'].includes(location.hostname);
       // Di situs yang tayang, setelan dibaca dari firebase-config.js. Isinya memang publik; yang menjaga data adalah aturan database.

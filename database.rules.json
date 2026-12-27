@@ -2,6 +2,20 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "galat": {
+      "$s": {
+        ".write": "$s.matches(/^s[0-3][0-9][0-9]$/) && newData.exists()",
+        ".validate": "newData.hasChildren(['v', 'm', 's', 'a', 'l', 'd', 'w'])",
+        "v": { ".validate": "newData.isString() && newData.val().length <= 12" },
+        "m": { ".validate": "newData.isString() && newData.val().length <= 180" },
+        "s": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "a": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "l": { ".validate": "newData.isString() && newData.val().length <= 12" },
+        "d": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "w": { ".validate": "newData.val() === now" },
+        "$lain": { ".validate": false }
+      }
+    },
     "rooms": {
       "$code": {
         ".read": "auth != null && $code.matches(/^[A-Z0-9]{6}$/)",

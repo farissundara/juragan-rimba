@@ -11,6 +11,8 @@
   const timbul = (im, w, h) => { const [c, x] = kanvas(w, h), s = .9; x.drawImage(im, w * .02, h * .085, w * s, h * s); return garis(tebal(c, w * .06, -h * .045), w * .0125); };
   // sudut isometrik: sisi depan dimiringkan, lalu ditebalkan ke kanan atas. Hasil 260x304 untuk viewBox 130x152.
   const miring = (c, polos) => { const z = 3, [q, x] = kanvas(130 * z, 152 * z); x.setTransform(z * .68, z * .34, 0, z * .86, 9 * z, 24 * z); x.drawImage(c, 0, 0, 120, 102); const t = tebal(q, 30 * z, -15 * z); return polos ? garis(t, .7 * z) : t; };
+  // beri giliran ke sentuhan dan animasi di antara dua gambar, supaya HP murah tidak tersendat
+  const jeda = () => new Promise((ok) => (window.requestIdleCallback ? requestIdleCallback(ok, { timeout: 120 }) : setTimeout(ok, 8)));
   const simpan = new Map(), tunggu = new Map(); let no = 0, antre = Promise.resolve();
   const gambar = (isi, vb, iso) => new Promise((ok) => {
     const [, , w, h] = vb, W = 420, H = Math.round(W * h / w), im = new Image(); im.width = W; im.height = H;
@@ -19,7 +21,7 @@
   // Kalau versi olahannya belum jadi, sementara() tampil dulu lalu diganti di tempat.
   function olah(k, buka, isi, vb, iso, sementara) {
     const ada = simpan.get(k); if (ada) return buka + '>' + ada + '</svg>'; if (ada === null) return buka + '>' + sementara + '</svg>';
-    let id = tunggu.get(k); if (!id) { id = 'q' + no++; tunggu.set(k, id); antre = antre.then(() => gambar(isi, vb, iso)).then((url) => { tunggu.delete(k); const [x, y, w, h] = iso ? [0, 0, 130, 152] : vb, r = url && `<image href="${url}" x="${x}" y="${y}" width="${w}" height="${h}"/>`; simpan.set(k, r || null); if (r) document.querySelectorAll(`[data-q="${id}"]`).forEach((e) => { e.innerHTML = r; e.removeAttribute('data-q'); }); }); }
+    let id = tunggu.get(k); if (!id) { id = 'q' + no++; tunggu.set(k, id); antre = antre.then(jeda).then(() => gambar(isi, vb, iso)).then((url) => { tunggu.delete(k); const [x, y, w, h] = iso ? [0, 0, 130, 152] : vb, r = url && `<image href="${url}" x="${x}" y="${y}" width="${w}" height="${h}"/>`; simpan.set(k, r || null); if (r) document.querySelectorAll(`[data-q="${id}"]`).forEach((e) => { e.innerHTML = r; e.removeAttribute('data-q'); }); }); }
     return buka + ` data-q="${id}">` + sementara + '</svg>';
   }
   const P0 = window.Place, pecah = (s) => { const a = s.indexOf('>') + 1; return [s.slice(0, a - 1), s.slice(a, -6)]; };

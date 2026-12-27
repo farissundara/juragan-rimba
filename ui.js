@@ -4,7 +4,7 @@
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let S = null, busy = false, view = [], timer = 0, picking = false, run = 0, left = 0;
   // prog: bintang per babak Adventure; akad: kartu akad yang sudah terbuka
-  let cfg = { me: 'arga', local: ['arga', 'raras'], foeC: [], foes: 3, lv: 1, stars: [], akad: [], game: null, ms: 0, kos: {}, gaya: '', tema: '', papan: 'klasik', tgh: 'kota', hal: 1, vs: 13, st: {}, lencana: {} }, page = 'home', stage = 0;
+  let cfg = { me: 'arga', local: ['arga', 'raras'], foeC: [], foes: 3, lv: 1, stars: [], akad: [], game: null, ms: 0, kos: {}, gaya: '', tema: '', papan: 'klasik', tgh: 'kota', hal: 1, pnd: Pandu.awal(), vs: 13, st: {}, lencana: {} }, page = 'home', stage = 0;
   const LIMIT = 18 * 60000; // batas atas satu permainan, meniru durasi Mobile Legends
   const ROUNDS = { 2: 16, 3: 14, 4: 12, 5: 11 };
   const SP = { hq: '#d62839', masjid: '#0f8b6d', pasar: '#d9560b', balai: '#5d5470', peluang: '#c98a00', hikmah: '#6a4c93', kabar: '#0b7285', umum: '#2f8f6b', halte: '#2563a8', stasiun: '#2563a8', dermaga: '#2563a8', bandara: '#2563a8' };
@@ -71,7 +71,7 @@
     bot: () => { const h = pickPage(1); return `<div class="start">${nav('Lawan komputer')}<div class="cnt2">Jumlah lawan${seg('foes', pk.n - 1, [[1, '1'], [2, '2'], [3, '3'], [4, '4']])}</div>${h}<div class="foot"><div>Tingkat lawan${seg('lv', cfg.lv, [[0, 'Santai'], [1, 'Serius']])}</div><button class="btn go" data-a="play" data-v="bot" ${pk.who[0] ? '' : 'disabled'}>${pk.who[0] ? 'Bismillah, mulai' : 'Menunggu P1 memilih'}</button></div></div>`; },
     online: () => {
       const N = window.Net, box = (h) => `<div class="start">${nav('Main online')}<div class="soon"><div class="foe" style="--c:#4a41ad">${Art.full('wira')}${Art.full('raras')}</div><div class="bt">${note ? `<p class="les" role="alert"><b>${esc(note)}</b></p>` : ''}${h}</div></div></div>`;
-      if (N && !N.ready && window.claude?.use && !netGagal) return box('<h2>Menyambungkan</h2><p role="status">Tunggu sebentar.</p>');
+      if (N && !N.ready && (window.claude?.use || window.FIREBASE_BERKAS) && !netGagal) return box('<h2>Menyambungkan</h2><p role="status">Tunggu sebentar.</p>');
       if (!N || !N.ready) return box('<h2>Belum bisa tersambung</h2><p>Main online terbuka untuk orang yang diundang ke halaman ini dan masuk dengan akun Claude. Minta undangan dari pembuat permainan.</p><p>Sementara ini, ajak teman main di satu HP.</p><button class="btn go" data-a="page" data-v="local">Main bareng satu HP</button>');
       if (!N.user) return box('<h2>Minta orang tua untuk masuk</h2><p>Pemain di bawah 18 tahun memakai akun Google orang tua atau wali. Mode lain bisa dimainkan tanpa akun.</p><p>Pemain lain hanya melihat karaktermu. Nama, foto, dan email tidak ditampilkan, dan tidak ada obrolan.</p><button class="btn go" data-a="login">Saya orang tua atau berusia 18+, masuk dengan Google</button>');
       if (!N.room) return box(`<h2>Buat atau masuk ruang</h2><button class="btn go" data-a="mkroom" ${wait1 ? 'disabled' : ''}>Buat ruang baru</button><label for="code">Punya kode dari teman?</label><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kode 6 huruf" value="${esc(invite)}"><button class="btn" data-a="joinroom" ${wait1 ? 'disabled' : ''}>Masuk ruang</button>${N.jenis ? `<div id="ruang">${ruangH()}</div>${AKSES}` : '<button class="btn" data-a="logout">Keluar dari akun</button>'}`);
@@ -93,8 +93,11 @@
     akad: () => `<div class="start">${nav('Buku Akad', 'Akad artinya perjanjian. Kartu terbuka saat kamu memakainya di permainan.')}<div class="book">${Object.keys(AKAD).map((k) => { const a = AKAD[k], on = cfg.akad.includes(k); return `<section class="${on ? 'on' : ''}"><h2>${a.name}</h2><span>Istilah asli: ${a.asli}</span><p>${a.arti}</p>${on ? `<p><b>Di game:</b> ${a.game}</p><p><b>Syarat penting:</b> ${a.syarat}</p><h3>Dalil dan rujukan</h3>${dalil(a.dalil)}` : '<p><b>Belum terbuka</b></p>'}</section>`; }).join('')}</div><p class="note">Kalimat dalil di sini adalah makna ringkas, bukan terjemahan lengkap. Ketuk rujukannya untuk membaca sumbernya. Buku ini untuk belajar, bukan fatwa, dan isinya masih menunggu tinjauan ahli fikih muamalah.</p></div>`,
   };
   // Nomor versi dan pembaruan otomatis. Berkas versi.json dibaca tanpa simpanan browser; kalau lebih baru, halaman dimuat ulang sendiri.
-  const VERSI = '17.1', RILIS = document.querySelector('meta[name=rilis]')?.content || '';
-  const tandaVersi = () => `<p class="versi">Versi ${VERSI}${RILIS ? ' · ' + RILIS : ''}</p>`;
+  const VERSI = '18', RILIS = document.querySelector('meta[name=rilis]')?.content || '';
+  const tandaVersi = () => `<p class="versi">Versi ${VERSI}${RILIS ? ' · ' + RILIS : ''} <button data-a="galat">Laporkan masalah</button></p>`;
+  Galat.di = () => (S ? 'main ' + S.phase + ' ' + cfg.papan : 'halaman ' + page);
+  const galatTeks = () => `Juragan Rimba ${VERSI} ${RILIS}\nLayar ${innerWidth}x${innerHeight}\n${navigator.userAgent}\n` + (Galat.semua().map((g) => `${g.w} ${g.v} ${g.d}: ${g.m} (${g.s})`).join('\n') || 'Tidak ada galat tercatat.');
+  const galatDlg = () => show(`<h2>Laporkan masalah</h2><p>Kalau game macet, catatan teknisnya terkirim sendiri ke pembuat game. Isinya versi, jenis browser, ukuran layar, dan letak galat. Nama, email, dan isi permainanmu tidak ikut.</p><p>Kalau ada tampilan yang aneh, salin keterangan di bawah lalu kirim bersama tangkapan layar.</p><textarea class="glt" readonly rows="6" aria-label="Keterangan teknis">${esc(galatTeks())}</textarea><button class="btn go" data-a="salin">Salin keterangan</button><button class="btn" data-a="close">Tutup</button>`);
   let cekAkhir = 0;
   async function cekVersi(paksa) {
     if (!RILIS || Date.now() - cekAkhir < 20000) return; cekAkhir = Date.now();
@@ -163,11 +166,15 @@
   const human = () => S && S.phase !== 'over' && !E.cur(S).bot && (!S.net || S.turn === S.net.me);
   const self = (i) => !S.players[i].bot && (!S.net || i === S.net.me);
 
+  let sorot = ''; // bagian layar yang ditunjuk panduan
   function controls() {
+    sorot = '';
     const p = E.cur(S), c = CHARS[p.c], mine = E.owned(S, S.turn);
     if (busy || !human()) return `<button class="btn" disabled>${busy ? (landed ? 'Sampai' : c.name + ' berjalan') : S.net ? 'Menunggu ' + c.name : c.name + ' sedang berpikir'}</button>`;
     if (picking) return `<p class="ttl">${c.skill[0]}</p><p class="tip">${p.c === 'wira' ? 'Ketuk petak tujuanmu di papan. Bebas ke mana saja.' : 'Ketuk petak yang berkedip untuk membukanya.'}${penuh() ? '' : ' Geser papan atau buka peta untuk melihat petak lain.'}</p><button class="btn" data-a="cancel">Batal</button>`;
-    const judul = (t) => `<p class="ttl">${t}</p>`, sk = `<div class="sks">${[[1, c.skill, p.cd, E.skillReady(S)], [2, c.skill2, p.cd2, E.skill2Ready(S)]].filter((k) => k[1]).map(([n, k, cd, ok]) => `<button class="btn sk ${ok ? 'ok' : ''}" data-a="sk" data-v="${n}">${ik('jurus')}<span>${k[0]}<small>${cd ? cd + ' giliran lagi' : ok ? 'Jurus siap' : 'Belum bisa'}</small></span></button>`).join('')}</div>`;
+    const sk = `<div class="sks">${[[1, c.skill, p.cd, E.skillReady(S)], [2, c.skill2, p.cd2, E.skill2Ready(S)]].filter((k) => k[1]).map(([n, k, cd, ok]) => `<button class="btn sk ${ok ? 'ok' : ''}" data-a="sk" data-v="${n}">${ik('jurus')}<span>${k[0]}<small>${cd ? cd + ' giliran lagi' : ok ? 'Jurus siap' : 'Belum bisa'}</small></span></button>`).join('')}</div>`;
+    const judul = (t, k = {}) => { const g = Pandu.tip(S, { untung: S.books ? S.books.net : 0, jurus: E.skillReady(S) || (c.skill2 && E.skill2Ready(S)), ...k }, cfg.pnd); sorot = g ? g.ke : '';
+      return g ? `<div class="pdu" role="status"><b>${g.t}</b>${g.no ? `<em>${g.no}/${g.dari}</em>` : ''}<p>${g.d}</p><button data-a="pandu" data-v="0">Lewati</button></div>` : `<p class="ttl">${t}</p>`; };
     if (S.phase === 'roll') return judul('Pilih satu kartu langkah') + `<div class="hand">${p.hand.map((n, i) => { const at = (p.pos + n) % LEN(), t = T()[at], o = S.own[at], shut = t.k === 'biz' && !E.isOpen(S, at); return `<button class="btn go" style="--k:${o ? CHARS[S.players[o.p].c].color : shut ? '#6b5674' : t.k === 'biz' ? '#0f7a45' : col(t)}" data-a="card" data-v="${i}" ${p.macet && i ? 'disabled' : ''} aria-label="${n} langkah ke ${t.name}"><b>${n}</b>${Place(shut ? 'lahan' : t.id)}<small>${/\S{11}/.test(t.name) ? t.short : t.name}</small><em class="${t.k === 'biz' ? '' : 'um'}" style="--k:${o ? CHARS[S.players[o.p].c].color : shut ? '#6b5674' : t.k === 'biz' ? '#0f7a45' : col(t)}">${o ? (o.p === S.turn ? 'Milikmu' : 'Milik ' + CHARS[S.players[o.p].c].name) : shut ? 'Belum buka' : t.k === 'biz' ? rp(E.buyPrice(p, at)) : 'Umum'}</em></button>`; }).join('')}</div>` + sk;
     if (S.phase === 'act') {
       const t = S.offer, bp = t != null ? E.buyPrice(p, t) : 0, up = mine.filter((k) => E.canUp(S, k));
@@ -179,7 +186,7 @@
         S.guest != null && E.canBid(S, 'beli') && bt('bid', 'beli', 'beli', 'a3', 'Tawar beli', rp(E.bidAmt(S, 'beli'))),
         up.length && bt('ups', null, 'kuat', 'a4', 'Perkuat usaha', S.upped ? 'Sudah dipakai' : mampu ? (p.lembur ? 'Dua kali, lebih murah' : p.kup ? 'Kupon separuh harga' : 'Sekali tiap giliran') : 'Kas belum cukup', S.upped || !mampu)].filter(Boolean);
       const habis = !opsi.some((x) => !/disabled>/.test(x)) && !E.skillReady(S) && !(c.skill2 && E.skill2Ready(S)); // tidak ada lagi yang bisa ditekan selain Selesai
-      return `${judul(opsi.length ? 'Mau melakukan apa?' : 'Tidak ada aksi lagi')}<div class="row">${opsi.join('')}${bt('end', null, 'selesai', habis ? 'fin nyala' : 'fin', 'Selesai', p.extra ? 'Lalu jalan lagi' : 'Giliran berikutnya')}</div>${p.plan ? '<p class="tip">Beli dan perkuat usaha 15% lebih murah.</p>' : p.gas ? '<p class="tip">Bebas bayar di usaha lawan.</p>' : ''}${sk}`;
+      return `${judul(opsi.length ? 'Mau melakukan apa?' : 'Tidak ada aksi lagi', { beli: t != null && p.cash >= bp, cicil: t != null && p.cash < bp && E.canMura(S), bisaCicil: E.canMura(S), qardh: E.canQardh(S), tawar: S.guest != null && (E.canBid(S, 'modal') || E.canBid(S, 'beli')), kuat: up.length && !S.upped && mampu })}<div class="row">${opsi.join('')}${bt('end', null, 'selesai', habis ? 'fin nyala' : 'fin', 'Selesai', p.extra ? 'Lalu jalan lagi' : 'Giliran berikutnya')}</div>${p.plan ? '<p class="tip">Beli dan perkuat usaha 15% lebih murah.</p>' : p.gas ? '<p class="tip">Bebas bayar di usaha lawan.</p>' : ''}${sk}`;
     }
     return '';
   }
@@ -205,6 +212,8 @@
       ${((w) => { const m = w >= 0 && E.misi(S, w); return m ? `<button class="misi ${m.ok ? 'ok' : ''}" data-a="who" data-v="${w}"><b>Misi ${CHARS[S.players[w].c].name}</b><span>${m.t}</span><em>${m.ok ? 'Selesai' : m.now + '/' + m.n}</em></button>` : ''; })(S.net ? S.net.me : !p.bot ? S.turn : S.players.filter((q) => !q.bot).length === 1 ? S.players.findIndex((q) => !q.bot) : -1)}
       <div class="log">${S.log.slice(-14).reverse().map((l) => (l.who < 0 ? `<p class="kb"><b>Kota</b> ${l.text}</p>` : `<p><b style="--c:${CHARS[S.players[l.who].c].color}">${CHARS[S.players[l.who].c].name}</b> ${l.text}</p>`)).join('') || 'Permainan dimulai. Semua mendapat modal Rp400 jt dan kepercayaan 5.'}</div>
       <div class="top"><span>${S.last ? 'Waktu habis, ini putaran terakhir' : `${T().filter((t, i) => t.k === 'biz' && E.isOpen(S, i)).length} dari ${T().filter((t) => t.k === 'biz').length} usaha sudah buka`}</span><span><button data-a="snd" aria-pressed="${cfg.snd !== false}">Suara ${cfg.snd !== false ? 'nyala' : 'mati'}</button><button data-a="peta">Peta</button><button data-a="tampil">Tampilan</button><button data-a="help">Aturan</button><button data-a="quit">Keluar</button></span></div></div>`;
+    if (sorot) app.querySelector(sorot)?.classList.add('sor');
+    if (app.querySelector('.mid .pdu, .act .pdu') || Pandu.jalan(S, cfg.pnd)) app.querySelector('.game').classList.add('dipandu'); // papan mengecil sedikit supaya kartu pemain tetap terlihat
     if (!penuh()) { Papan.pasang($('#adegan')); Papan.ke(view[S.turn], true); } if (modal.querySelector('.pta')) petaDlg(titik);
   }
   let back = null, lesson = null, passed = -1, dealt = '', seen = '';
@@ -217,6 +226,11 @@
   const bossOf = () => { const i = S.players.findIndex((p) => CHARS[p.c].boss); return i < 0 ? null : { i, c: CHARS[S.players[i].c], id: S.players[i].c, last: S.players[i].c === 'baron' }; };
   const plus = (o) => [o.cash ? (o.cash > 0 ? '+' : '') + rp(o.cash) : '', o.rep ? 'Kepercayaan ' + (o.rep > 0 ? '+' : '') + o.rep : '', o.later ? (o.later[0] > 0 ? `+${rp(o.later[0])} setelah ${o.later[1]} giliran` : `biaya ${rp(-o.later[0])} dalam ${o.later[1]} giliran`) : '', o.promo || !o.ramai ? '' : (o.ramai > 1 ? 'Dua usahamu' : 'Satu usahamu') + ' ramai putaran depan', o.promo && o.ramai ? 'Usahamu ramai putaran depan' : '', o.tutup ? 'Usaha terbaikmu libur satu putaran' : '', o.turun ? 'Satu usaha turun tahap' : '', o.bulan ? 'Semua usahamu melayani pengunjung sekarang' : '', o.near ? 'Jalan ke usaha kosong terdekat' : '', o.kup ? 'Memperkuat usaha berikutnya separuh harga' : '', o.hand ? 'Tiga kartu langkah baru' : '', o.macet ? 'Giliran depan hanya satu kartu langkah' : '', o.note || '', o.free ? o.free + ' usaha diperkuat' : '', o.cool ? (o.cool > 5 ? 'Kedua jurus langsung siap' : 'Jurus siap lebih cepat') : '', o.shield ? 'Kerugian ujian berikutnya separuh' : '', o.home ? 'Dapat modal dari Kantor Pusat' : '', o.to ? 'Langsung ke ' + T().find((t) => t.id === o.to).name : '', o.maju ? 'Maju ' + o.maju + ' petak' : '', o.extra ? 'Jalan sekali lagi, bebas bayar di usaha lawan' : '', o.izin ? 'Satu toko baru langsung buka' : ''].filter(Boolean).join(', ') || (o.news ? 'Keadaan kota berubah' : 'Tidak ada perubahan');
 
+  // penjelasan singkat di atas pilihan, hanya saat jenis lembar ini pertama kali muncul
+  function sisip() {
+    const j = S.phase === 'debt' ? 'debt' : S.phase === 'choice' ? E.cardInfo(S).kind : '', g = j && Pandu.lembar(S, j, cfg.pnd), b = g && modal.querySelector('.box button.btn');
+    if (b) { (b.closest('.row') || b).insertAdjacentHTML('beforebegin', `<div class="pdu di"><b>${g[0]}</b><p>${g[1]}</p></div>`); save(); }
+  }
   function forced() { // dialog yang wajib dijawab
     if (S.phase === 'over') return over();
     if (S.phase === 'choice') { const c = E.cardInfo(S);
@@ -235,9 +249,11 @@
     const r = S.players.map((p, i) => [E.score(S, i), i]).sort((a, b) => b[0] - a[0]), w = S.players[r[0][1]], k = S.stage, adv = k != null, me = S.players[0], won = self(r[0][1]);
     const st = adv && won ? 1 + (me.rep >= 10) + !me.sold : 0;
     if (adv && st > (cfg.stars[k] || 0)) cfg.stars[k] = st;
-    cfg.game = null; save(); $('#fx').replaceChildren(); if (won) { FX.confetti(); FX.play('win'); }
-    const gl = E.gelar(S), h = S.players.filter((p, i) => self(i)), solo = h.length === 1 ? h[0] : null, z = solo ? Math.max(0, solo.cash + E.debt(solo)) : 0;
-    show(`<div class="win" style="--c:${CHARS[w.c].color}">${Art.full(w.c)}</div><h2>${solo ? (won ? (adv ? 'Babak ' + (k + 1) + ' selesai' : 'Alhamdulillah, kamu menang') : CHARS[w.c].name + ' menang kali ini') : CHARS[w.c].name + ' menang'}</h2>${adv && won ? `<div class="big">${star(st)}</div>` : ''}
+    const h = S.players.filter((p, i) => self(i)), solo = h.length === 1 ? h[0] : null, pn = solo ? S.players.indexOf(solo) : r[0][1], bangun = E.owned(S, pn), orang = solo ? S.players[pn] : w;
+    cfg.game = null; save(); $('#fx').replaceChildren(); FX.play(won || !solo ? 'win' : 'kalah'); if (won) { FX.confetti(); setTimeout(() => { if ($('.menang')) FX.confetti(); }, 1500); }
+    const gl = E.gelar(S), z = solo ? Math.max(0, solo.cash + E.debt(solo)) : 0;
+    show(`<div class="win ${won || !solo ? 'menang' : ''}" style="--c:${CHARS[w.c].color}"><i class="snr"></i>${Art.full(w.c)}</div><h2>${solo ? (won ? (adv ? 'Babak ' + (k + 1) + ' selesai' : 'Alhamdulillah, kamu menang') : CHARS[w.c].name + ' menang kali ini') : CHARS[w.c].name + ' menang'}</h2>${adv && won ? `<div class="big">${star(st)}</div>` : ''}
+      ${bangun.length ? `<div class="hsl"><b>${solo ? 'Yang kamu bangun' : 'Yang dibangun ' + CHARS[orang.c].name}</b><div>${bangun.map((t, n) => `<i style="--n:${n}">${Place(T()[t].id)}<small>${T()[t].name}</small></i>`).join('')}</div><p>${((org) => (org ? `${org.toLocaleString('id-ID')} pengunjung terlayani, kepercayaan ${orang.rep}.` : `Kepercayaan ${orang.rep}.`))(bangun.reduce((x, t) => x + (E.report(S, t).nvis || 0), 0))}</p></div>` : ''}
       ${adv ? `<p class="les"><b>${STAGES[k].lesson}</b></p>${dalil(STAGES[k].dalil)}` : ''}
       <div class="rank">${r.map(([sc, i]) => { const p = S.players[i], g = gl[i]; return `<div style="--c:${CHARS[p.c].color}"><i>${Art.head(p.c)}</i><span>${CHARS[p.c].name}${g ? `<em class="glr">${g.t}</em>` : ''}<small>${g ? g.d + '. ' : ''}Kekayaan ${rp(E.wealth(S, i))}</small></span><b class="d">${sc}</b></div>`; }).join('')}</div>
       ${solo ? `<p>Kamu memilih ${solo.good} keputusan yang menjaga kepercayaan orang. ${solo.fell ? 'Kamu juga jatuh dan bangkit lagi.' : ''}${z < 40 ? '' : ` Kalau ini usaha sungguhan, sudah mencapai nisab dan genap setahun, zakat 2,5% dari kas bersihmu sekitar ${rp(z * .025)}.`}</p>` : ''}<p>Sudah masuk waktu shalat? Istirahat dulu, permainan bisa menunggu.</p>
@@ -286,18 +302,21 @@
   function booksDlg() { const b = S.books; if (!b) return; const c = CHARS[S.players[b.who].c]; show(`<h2>Tutup buku ${c.name}</h2><p>${b.vis.toLocaleString('id-ID')} orang datang. Ini hasil usaha sebelum giliran dimulai.</p><dl class="rep"><div class="plus"><dt>Penjualan</dt><dd>+${rp(b.gross)}</dd></div><div class="min"><dt>Bahan, gaji, dan sewa</dt><dd>-${rp(b.cost)}</dd></div><div class="sum"><dt>Masuk ke kas</dt><dd>${rp(b.net)}</dd></div></dl><div class="list">${b.list.map((x) => `<button data-a="info" data-v="${x.t}">${Place(T()[x.t].id)}<span><b>${T()[x.t].name}</b>${x.vis.toLocaleString('id-ID')} orang, ${x.hari}</span><em class="${x.net < 0 ? 'min' : 'plus'}">${x.net > 0 ? '+' : ''}${rp(x.net)}</em></button>`).join('')}</div><button class="btn go" data-a="close">Tutup</button>`); }
   function skDlg(n) { const p = E.cur(S), k = CHARS[p.c][n > 1 ? 'skill2' : 'skill'], cd = n > 1 ? p.cd2 : p.cd, ok = human() && !busy && (n > 1 ? E.skill2Ready(S) : E.skillReady(S)); show(`<h2>${k[0]}</h2><p>${k[1]}</p><p class="soft">Setelah dipakai, siap lagi setelah ${k[2]} giliran.</p>${ok ? `<button class="btn go" data-a="${n > 1 ? 'skill2' : 'skill'}">Pakai sekarang</button>` : `<p><b>${cd ? 'Siap ' + cd + ' giliran lagi.' : 'Belum bisa dipakai sekarang.'}</b></p>`}<button class="btn" data-a="close">Nanti saja</button>`); }
   const help = () => show(`<h2>Cara main</h2><p>Pilih kartu langkah untuk berjalan. Angka kuning di papan menunjukkan tempat berhenti tiap kartu. Kalau berhenti di tempat usaha yang kosong, kamu bisa membelinya.</p><p><b>Dari mana uangnya?</b> Tiap awal giliranmu, semua usahamu tutup buku: pengunjung belanja, lalu kamu membayar bahan, gaji, dan sewa. Kadang sepi, kadang ramai. Kepercayaan yang tinggi mendatangkan lebih banyak pengunjung. Pemain lain yang mampir juga membayar.</p><p><b>Mampir ke usaha lawan:</b> pilih belanja biasa, kerja sama promosi, atau belajar darinya. Setelah itu kamu boleh menanam modal atau menawar usahanya. Pemiliknya menjawab saat gilirannya tiba.</p><p><b>Toko baru</b> terus dibuka tiap putaran. Makin banyak pemain, makin banyak toko.</p><p>Tiap giliran, satu usaha bisa diperkuat: ${LEVELS.map((l, i) => `${l} (${LEVEL_M[i]})`).join(', ')}. Titik kuning di petak menunjukkan sudah sampai tahap mana.</p><p>Warna layar mengikuti pemain yang sedang jalan. Petak yang sudah dibeli berubah menjadi warna pemiliknya dan memasang wajahnya. Petak putih masih dijual. Ketuk petak usaha untuk melihat pemilik dan laporannya.</p><p><b>Bonus kelompok:</b> miliki semua usaha di satu bidang, misalnya Kedai Kopi dan Toko Kue. Hadiahnya Rp${E.HADIAH.kelompok[0]} jt dan kepercayaan ${E.HADIAH.kelompok[1]}, lalu pengunjungnya naik 20% dan tarifnya naik 40%. Tandanya bintang.</p><p><b>Bonus baris:</b> miliki tiga usaha di sisi papan yang sama. Hadiahnya Rp${E.HADIAH.baris[0]} jt dan kepercayaan ${E.HADIAH.baris[1]}, lalu bebas sewa dan bahannya lebih murah di sisi itu. Tandanya bingkai emas.</p><p><b>Misi pribadi:</b> tiap pemain punya satu target berbeda. Hadiahnya Rp${E.HADIAH_MISI[0]} jt dan kepercayaan ${E.HADIAH_MISI[1]}.</p><p><b>Pesanan besar</b> butuh dua usaha milik dua pemain. Kalau keduanya setuju, tiap pemain mengerjakan dan dibayar untuk bagiannya sendiri.</p><p><b>Musim</b> berganti tiga kali: Ramadan, panen, dan liburan. Bidang yang sedang musim 30% lebih ramai.</p><p><b>Fasilitas dan transportasi umum</b> punya kejadian yang diundi. Bisa kabar baik, bisa ujian.</p><p>Kartu Peluang, Tantangan, dan Kabar Kota punya tiga tingkat: kecil, sedang, dan besar. Hijau berarti kabar baik, merah berarti ujian. Makin akhir permainan, makin sering kartu besar muncul.</p>
-    <h3>Arti kata</h3><dl>${[['Kas', 'Uang yang kamu pegang.'], ['Putaran', 'Semua pemain sudah jalan satu kali.'], ['Penjualan', 'Uang dari pengunjung yang belanja.'], ['Untung bersih', 'Penjualan dikurangi bahan, gaji, dan sewa.'], ['Tanam modal', 'Memberi modal ke usaha orang lain dan mendapat 30% hasil bersihnya. Kalau rugi, ikut menanggung. Porsinya mengecil kalau pemilik menambah modal sendiri.'], ['Kepercayaan', 'Seberapa percaya orang kepadamu. Tiap 1 kepercayaan menambah 1% pengunjung, paling banyak 30%.'], ['Patungan', 'Teman membayar separuh modal dan mendapat separuh hasilnya.'], ['Nilai', `Kas - utang + harga usaha + kepercayaan x ${E.REP}. Nilai tertinggi di akhir menang.`]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p>Kas kurang? Pinjam dari komunitas tanpa bunga, ajak patungan, atau jual usaha. Kalau habis, kamu bangkit lagi dengan modal Rp100 jt.</p><button class="btn go" data-a="close">Tutup</button>`);
+    <h3>Arti kata</h3><dl>${[['Kas', 'Uang yang kamu pegang.'], ['Putaran', 'Semua pemain sudah jalan satu kali.'], ['Penjualan', 'Uang dari pengunjung yang belanja.'], ['Untung bersih', 'Penjualan dikurangi bahan, gaji, dan sewa.'], ['Tanam modal', 'Memberi modal ke usaha orang lain dan mendapat 30% hasil bersihnya. Kalau rugi, ikut menanggung. Porsinya mengecil kalau pemilik menambah modal sendiri.'], ['Kepercayaan', 'Seberapa percaya orang kepadamu. Tiap 1 kepercayaan menambah 1% pengunjung, paling banyak 30%.'], ['Patungan', 'Teman membayar separuh modal dan mendapat separuh hasilnya.'], ['Nilai', `Kas - utang + harga usaha + kepercayaan x ${E.REP}. Nilai tertinggi di akhir menang.`]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p>Kas kurang? Pinjam dari komunitas tanpa bunga, ajak patungan, atau jual usaha. Kalau habis, kamu bangkit lagi dengan modal Rp100 jt.</p><button class="btn go" data-a="close">Tutup</button><button class="btn" data-a="pandu" data-v="1">Ulangi panduan pemain baru</button>`);
 
   const wait = (ms) => new Promise((r) => { timer = setTimeout(r, calm ? ms / 3 : ms); });
   // langkah pemain: langsung dijalankan, atau dikirim dulu kalau main online
   function doit(a) {
+    if (a.t === 'end') Pandu.selesai(S, cfg.pnd);
     if (!S.net) return go(a);
     if (sent) return; sent = true;
     Net.send(S.net.n, a).catch(() => {}).finally(() => { sent = false; });
   }
   async function go(a) {
     const mine = run, i = S.turn, from = view[i];
-    if (busy) return; const before = FX.snap(S); if (!E.act(S, a)) return;
+    if (busy) return; const before = FX.snap(S), sah = S.phase === 'choice' ? E.cardInfo(S).kind : ''; if (!E.act(S, a)) return;
+    const beda = S.players[i].rep - before.p[i][1], khas = { card: 'kartu', skill: 'jurus', skill2: 'jurus', bid: 'sepakat', partner: 'sepakat', buyback: 'sepakat', qardh: 'sepakat', end: self(S.turn) && S.turn !== i ? 'giliran' : 'selesai',
+      choose: sah === 'tawaran' || sah === 'pesanan' ? (a.v ? 'tolak' : 'sepakat') : beda > 0 ? 'baik' : beda < 0 ? 'bad' : '' }[a.t] || ''; if (a.t === 'card') FX.play('kartu');
     if (!S.net || self(i)) { hide(); picking = false; }
     if (self(i) && S.learn && !cfg.akad.includes(S.learn)) { cfg.akad.push(S.learn); lesson = S.learn; }
     if (!S.net && cfg.ms > LIMIT && S.round < S.rounds) { E.act(S, { t: 'final' }); S.last = 1; }
@@ -316,7 +335,7 @@
       landed = true; draw(); FX.hop($('#tok' + i + '>i') || $('#tok' + i)); await wait(calm ? 0 : 300); if (mine !== run) return; FX.land($('.pin')); await wait(calm ? 2700 : 950); if (mine !== run) return;
       busy = false; dest = -1; landed = false;
     }
-    draw(); FX.show(before, S); pump();
+    draw(); FX.show(before, S, a.t === 'card' ? '' : khas); pump();
   }
   let kisah = null; // cerita yang sedang dibacakan
   function tutur(lines, then) {
@@ -337,7 +356,7 @@
     const hs = S.players.filter((p) => !p.bot).length;
     if (hs > 1 && !S.net && human() && S.phase === 'roll' && passed !== S.turn) { passed = S.turn; const c = CHARS[E.cur(S).c]; show(`<div class="win" style="--c:${c.color}">${Art.full(E.cur(S).c)}</div><h2>Giliran P${S.turn + 1}, ${c.name}</h2><p>Oper HP-nya, lalu tekan mulai.</p><button class="btn go" data-a="close">Mulai</button>`); return; }
     if (S.phase === 'over') { over(); return; }
-    if (!E.cur(S).bot) { if (human()) forced(); return; }
+    if (!E.cur(S).bot) { if (human() && forced()) sisip(); return; }
     await wait(S.phase === 'roll' ? 550 : 750); if (mine !== run || !S || busy) return;
     if (!modal.hidden) { const w = setInterval(() => { if (mine !== run) clearInterval(w); else if (modal.hidden) { clearInterval(w); pump(); } }, 200); return; }
     go(E.bot(S));
@@ -387,7 +406,7 @@
     if (!R && !S && page === 'online' && !wait1) { note = 'Ruang ditutup.'; Net.stop(); }
     redraw();
   }
-  let netGagal = false;
+  let netGagal = false, netMulai = false;
   const ajak = () => Net.jenis ? `Ayo main Juragan Rimba.\n1. Buka https://claude.ai/artifact/BAvQv2usxr8TbY11isngRz\n2. Pilih Main online\n3. Masukkan kode ${Net.code}` : `Ayo main Juragan Rimba. Kode ruang: ${Net.code}\n${location.origin}${location.pathname}#main-${Net.code}`;
   // Tombol berbagi milik Claude: di sana pemilik permainan memasukkan email temannya
   const AKSES = '<claude-share hidden><button class="btn" type="button">Beri teman izin membuka game</button></claude-share>';
@@ -406,7 +425,8 @@
     copy: async () => { try { await navigator.clipboard.writeText(ajak()); note = 'Undangan tersalin. Kirim ke temanmu.'; } catch (e) { note = 'Kirim kode ini ke temanmu: ' + Net.code; } redraw(); },
   };
   async function bootNet() {
-    if (!window.Net || !(await Net.init().catch(() => false))) { netGagal = true; if (page === 'online') redraw(); return; }
+    if (netMulai) return; netMulai = true; netGagal = false;
+    if (!window.Net || !(await Net.init().catch(() => false))) { netGagal = true; netMulai = false; if (page === 'online') redraw(); return; }
     Net.onruang = () => { const e = $('#ruang'); if (e) e.innerHTML = ruangH(); };
     Net.onputus = (x) => { let e = $('#putus'); if (!x) return void (e && e.remove()); if (!e) { e = document.createElement('div'); e.id = 'putus'; e.setAttribute('role', 'status'); e.textContent = 'Menunggu pembuat ruang tersambung lagi'; document.body.append(e); } };
     Net.onroom = onroom; Net.onuser = redraw;
@@ -416,7 +436,7 @@
     if (!S && !h && cfg.room && Net.user) { page = 'online'; await net(() => Net.join(cfg.room, cfg.me)); if (Net.room && !S) onroom(); if (!Net.room) { cfg.room = null; note = ''; page = 'home'; } }
     redraw();
   }
-  const go2 = (p) => { page = p; pk = null; pkn = -1; if (p === 'adv') stage = Math.min(open9(), STAGES.length - 1); start(); scrollTo(0, 0); };
+  const go2 = (p) => { page = p; if (p === 'online' && window.FIREBASE_BERKAS) bootNet().catch(() => {}); pk = null; pkn = -1; if (p === 'adv') stage = Math.min(open9(), STAGES.length - 1); start(); scrollTo(0, 0); };
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-a]'); if (!b) { if (e.target === modal && S && S.phase !== 'choice' && S.phase !== 'debt' && S.phase !== 'over' && !modal.querySelector('[data-a=learned],[data-a=kisah]')) hide(); return; }
@@ -458,6 +478,9 @@
     if (a === 'learned') { hide(); return pump(); }
     if (a === 'close') return hide();
     if (a === 'help') return help();
+    if (a === 'pandu') { cfg.pnd = { ...Pandu.awal(), mati: n ? 0 : 1 }; save(); hide(); if (S) draw(); if (S && human()) forced(); return; }
+    if (a === 'galat') return galatDlg();
+    if (a === 'salin') { const t = $('.glt'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).catch(() => document.execCommand('copy')).finally(() => { b.textContent = 'Tersalin'; }); return; }
     if (a === 'who') return who(n);
     if (a === 'books') return booksDlg();
     if (a === 'sk') return skDlg(n);
@@ -482,7 +505,7 @@
   let touched = false;
   addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
   const boot = (s) => { if (s && s.cfg) { cfg = { ...cfg, ...s.cfg }; if (!s.cfg.vs || !Papan.DAFTAR.some(([id]) => id === cfg.papan)) cfg.papan = 'klasik'; // versi 13: papan klasik jadi tampilan utama
-    cfg.vs = 13; delete cfg.tema; if (!Tengah.DAFTAR.some(([id]) => id === cfg.tgh)) cfg.tgh = 'kota';
+    cfg.vs = 13; delete cfg.tema; if (!cfg.pnd || !cfg.pnd.lihat) cfg.pnd = Pandu.awal(); if (!Tengah.DAFTAR.some(([id]) => id === cfg.tgh)) cfg.tgh = 'kota';
     pasang(); if (PAGES[s.page]) page = s.page; } if (cfg.game && cfg.game.v !== 8) cfg.game = null; bukaGame(s && s.S && s.S.v === 8 ? s.S : null); };
   let kept = null; try { kept = JSON.parse(localStorage.getItem(KEY)); if (!kept) { const o = JSON.parse(localStorage.getItem('juragan-rimba-4') || localStorage.getItem('juragan-rimba-3') || localStorage.getItem('juragan-rimba-2')); if (o && o.cfg) kept = { cfg: { stars: o.cfg.stars || [], akad: o.cfg.akad || [], me: o.cfg.me || 'arga' } }; } } catch (e) { /* tidak ada simpanan */ }
   try { boot(kept); } catch (e) { S = null; page = 'home'; cfg.game = null; start(); } // simpanan lama yang rusak
@@ -491,5 +514,6 @@
     hot?.snapshot?.(() => ({ S: S && S.net ? null : S, cfg, page }));
     hot?.ready?.((d) => { if (d && d.cfg && !touched) boot(d); });
   } catch (e) { /* bukan di dalam Claude */ }
-  bootNet().catch(() => {});
+  const undangan = () => /^#main-/i.test(location.hash);
+  if (!window.FIREBASE_BERKAS || undangan() || cfg.room || page === 'online') bootNet().catch(() => {}); else addEventListener('hashchange', () => { if (undangan()) bootNet().catch(() => {}); });
 }
