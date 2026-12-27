@@ -324,6 +324,8 @@
   const debt = (p) => p.owe.reduce((a, o) => a + (o.each < 0 ? o.left : 0), 0); // bernilai negatif
   const mod = (S, s) => { const v = S.now && newsOf(S.now.i, S.now.lv).rev, m = musim(S); return (v ? (v[s] || v.all || 1) : 1) * (m && MUSIM[m].s.includes(s) ? RAMAI : 1); };
   const upPrice = (S, t) => { const o = S.own[t], p = S.players[o.p]; return R5(B(S)[t].price * .5 * (ch(p).up || 1) * (p.plan ? .85 : 1) * (p.lembur ? .6 : 1) * (p.kup ? .5 : 1) * (o.partner ? .5 : 1) * ((S.now && newsOf(S.now.i, S.now.lv).up) || 1)); };
+  // Porsi penanam modal (mazhab Syafii): modalnya dibanding nilai usaha sekarang. Kalau pemilik menambah modal sendiri, porsinya mengecil.
+  const porsi = (S, t) => { const v = S.own[t].inv; return v ? MODAL * Math.min(1, (v.v || v.amt / MODAL) / value(S, t)) : 0; };
   const value = (S, t) => R5(B(S)[t].price * (1 + .5 * S.own[t].lv));
   function revenue(S, t) { // yang dibayar pemain lain saat mampir
     const o = S.own[t], p = S.players[o.p], T = B(S)[t];
@@ -347,7 +349,7 @@
     list.forEach((t) => {
       const o = S.own[t], h = HARI[die(S, 4) - 1], x = trade(S, t, h[1]), cost = x.gross - x.net; let net = x.net;
       if (o.partner) net = R5(net * .5);
-      if (o.inv) { const q = S.players[o.inv.p]; let s = R5(net * MODAL); if (s < 0) s = -Math.min(-s, Math.max(0, q.cash)); q.cash += s; net -= s; o.inv.got = (o.inv.got || 0) + s; }
+      if (o.inv) { const q = S.players[o.inv.p]; let s = R5(net * porsi(S, t)); if (s < 0) s = -Math.min(-s, Math.max(0, q.cash)); q.cash += s; net -= s; o.inv.got = (o.inv.got || 0) + s; }
       o.last = { ...x, hari: o.tutup ? 'libur' : h[0] }; o.shop = (o.shop || 0) + x.gross; o.day = (o.day || 0) + cost; o.nvis = (o.nvis || 0) + x.vis; o.bagi = (o.bagi || 0) + x.net - net;
       if (!extra) o.ramai = o.tutup = 0;
       p.cash += net; b.vis += x.vis; b.gross += x.gross; b.cost += cost; b.net += net; b.list.push({ t, vis: x.vis, net, hari: o.last.hari });
@@ -432,12 +434,12 @@
     }
     if (C.k === 'riba') return { kind: 'riba', title: 'Tawaran Baron', text: `"Butuh uang? Ambil ${rp(RIBA[0])} sekarang. Nanti kembalikan ${rp(RIBA[1])}, dicicil ${RIBA[2]} giliran."`, opts: [{ label: 'Tolak, ini riba', cash: 0, rep: 1 }, { label: 'Terima pinjaman berbunga', cash: RIBA[0], rep: -4, riba: 1, later: [-RIBA[1], RIBA[2]] }] };
     if (C.k === 'pesanan') { const o = S.pesan, nm = ch(S.players[o.j]).name, X = B(S)[o.a].name, Y = B(S)[o.b].name;
-      return { kind: 'pesanan', t: o.a, from: o.j, title: 'Pesanan besar', text: `${o.w} memesan paket dari dua usaha sekaligus. Kamu punya ${X}, ${nm} punya ${Y}.`, opts: [{ label: `Ajak ${nm}, hasil dibagi rata`, cash: 0, rep: 0, ajak: 1, note: `kalau ${nm} setuju, masing-masing dapat ${rp(o.amt)} dan kepercayaan +1` }, { label: 'Kerjakan sebagian sendiri', cash: R5(o.amt * .4), rep: 0 }, { label: 'Lewatkan', cash: 0, rep: 0 }] }; }
-    if (C.k === 'tawaran' && S.offers[C.i].k === 'kongsi') { const f = S.offers[C.i], nm = ch(S.players[f.from]).name; return { kind: 'tawaran', t: f.t, from: f.from, title: `${nm} mengajak berkongsi`, text: `Pesanan besar butuh ${B(S)[f.a].name} milik ${nm} dan ${B(S)[f.t].name} milikmu. Hasilnya dibagi rata.`, opts: [{ label: 'Setuju, kerjakan bersama', cash: f.amt, rep: 1, deal: 1, note: `${nm} juga dapat ${rp(f.amt)}` }, { label: 'Tolak dengan baik', cash: 0, rep: 0 }] }; }
+      return { kind: 'pesanan', t: o.a, from: o.j, title: 'Pesanan besar', text: `${o.w} memesan paket dari dua usaha sekaligus. Kamu punya ${X}, ${nm} punya ${Y}.`, opts: [{ label: `Ajak ${nm}, kerjakan bagian masing-masing`, cash: 0, rep: 0, ajak: 1, note: `kalau ${nm} setuju, masing-masing dibayar ${rp(o.amt)} dan kepercayaan +1` }, { label: 'Kerjakan sebagian sendiri', cash: R5(o.amt * .4), rep: 0 }, { label: 'Lewatkan', cash: 0, rep: 0 }] }; }
+    if (C.k === 'tawaran' && S.offers[C.i].k === 'kongsi') { const f = S.offers[C.i], nm = ch(S.players[f.from]).name; return { kind: 'tawaran', t: f.t, from: f.from, title: `${nm} mengajak kerja bersama`, text: `Pesanan besar butuh ${B(S)[f.a].name} milik ${nm} dan ${B(S)[f.t].name} milikmu. Pemesan membayar tiap usaha untuk bagiannya sendiri.`, opts: [{ label: 'Setuju, kerjakan bersama', cash: f.amt, rep: 1, deal: 1, note: `${nm} juga dapat ${rp(f.amt)}` }, { label: 'Tolak dengan baik', cash: 0, rep: 0 }] }; }
     if (C.k === 'tawaran') {
       const f = S.offers[C.i], nm = ch(S.players[f.from]).name, T = B(S)[f.t], v = value(S, f.t);
       return f.k === 'beli' ? { kind: 'tawaran', t: f.t, from: f.from, title: `${nm} ingin membeli`, text: `${nm} menawar ${T.name} seharga ${rp(f.amt)}. Nilainya sekarang ${rp(v)}.`, opts: [{ label: 'Setuju, jual', cash: f.amt, rep: 0, deal: 1 }, { label: 'Tolak dengan baik', cash: 0, rep: 0 }] }
-        : { kind: 'tawaran', t: f.t, from: f.from, title: `${nm} ingin menanam modal`, text: `${nm} memberi modal ${rp(f.amt)} untuk ${T.name}. Sebagai gantinya, ${nm} mendapat 30% hasil bersihnya tiap putaran. Kalau rugi, ikut menanggung 30%.`, opts: [{ label: 'Setuju, terima modalnya', cash: f.amt, rep: 0, deal: 1 }, { label: 'Tolak dengan baik', cash: 0, rep: 0 }] };
+        : { kind: 'tawaran', t: f.t, from: f.from, title: `${nm} ingin menanam modal`, text: `${nm} memberi modal ${rp(f.amt)} untuk ${T.name}. Sebagai gantinya, ${nm} mendapat 30% hasil bersihnya tiap putaran, dan ikut menanggung kalau rugi. Porsinya mengecil kalau kamu menambah modal sendiri.`, opts: [{ label: 'Setuju, terima modalnya', cash: f.amt, rep: 0, deal: 1 }, { label: 'Tolak dengan baik', cash: 0, rep: 0 }] };
     }
     const raw = C.k === 'umum' ? [PLACES[C.i][1], ...UMUM[C.i][C.v].slice(1)] : C.k === 'masjid' ? ['Singgah di masjid', ...MASJID[C.i]]
       : EVENTS[C.k][C.g][C.i];
@@ -539,11 +541,11 @@
     if (C.k === 'pesanan') { const q = S.pesan; S.pesan = null; if (o.ajak) { S.offers.push({ from: S.turn, to: q.j, t: q.b, a: q.a, k: 'kongsi', amt: q.amt }); say(S, `mengajak ${ch(S.players[q.j]).name} mengerjakan pesanan besar`); } else if (o.cash) { p.cash += o.cash; say(S, `mengerjakan sebagian pesanan, dapat ${rp(o.cash)}`); } else say(S, 'melewatkan pesanan besar'); resume(S); return true; }
     if (C.k === 'tawaran') {
       const f = S.offers.splice(C.i, 1)[0], q = S.players[f.from], w = S.own[f.t], nm = ch(q).name;
-      if (o.deal && f.k === 'kongsi') { p.cash += f.amt; q.cash += f.amt; p.rep++; q.rep++; p.kongsi++; q.kongsi++; learn(S, 'musyarakah'); say(S, `dan ${nm} menyelesaikan pesanan besar, masing-masing dapat ${rp(f.amt)}`); }
+      if (o.deal && f.k === 'kongsi') { p.cash += f.amt; q.cash += f.amt; p.rep++; q.rep++; p.kongsi++; q.kongsi++; learn(S, 'bai'); say(S, `dan ${nm} menyelesaikan pesanan besar, masing-masing dibayar ${rp(f.amt)}`); }
       else if (!o.deal) say(S, `menolak tawaran ${nm} dengan baik`);
       else { q.cash -= f.amt; 
-        if (f.k === 'modal') { p.cash += f.amt; w.inv = { p: f.from, amt: f.amt, got: 0 }; learn(S, 'musyarakah'); say(S, `menerima modal ${rp(f.amt)} dari ${nm} untuk ${B(S)[f.t].name}`); }
-        else { const s = w.inv ? R5(f.amt * MODAL) : 0; if (s) S.players[w.inv.p].cash += s; p.cash += f.amt - s; p.sold++; S.own[f.t] = { p: f.from, lv: w.lv, partner: 0, cost: f.amt, since: S.round }; learn(S, 'bai'); say(S, `menjual ${B(S)[f.t].name} ke ${nm} seharga ${rp(f.amt)}`); } }
+        if (f.k === 'modal') { p.cash += f.amt; w.inv = { p: f.from, amt: f.amt, got: 0, v: value(S, f.t) }; learn(S, 'musyarakah'); say(S, `menerima modal ${rp(f.amt)} dari ${nm} untuk ${B(S)[f.t].name}`); }
+        else { const s = w.inv ? R5(f.amt * porsi(S, f.t)) : 0; if (s) S.players[w.inv.p].cash += s; p.cash += f.amt - s; p.sold++; S.own[f.t] = { p: f.from, lv: w.lv, partner: 0, cost: f.amt, since: S.round }; learn(S, 'bai'); say(S, `menjual ${B(S)[f.t].name} ke ${nm} seharga ${rp(f.amt)}`); } }
       resume(S); return true;
     }
     if (C.g === 0) p.shield = 0;
@@ -600,7 +602,7 @@
       case 'buyback': { const o = S.own[a.v]; if (!o || o.p !== S.turn || !o.partner || S.phase !== 'act') return false;
         const g = R5(value(S, a.v) * .5); if (p.cash < g) return false; o.partner = 0; o.cost = (o.cost || 0) + g; p.cash -= g; say(S, `membeli kembali bagian teman di ${B(S)[a.v].name}`); return true; }
       case 'sell': { const o = S.own[a.v]; if (!o || o.p !== S.turn || !(S.phase === 'act' || S.phase === 'debt')) return false;
-        let g = R5(value(S, a.v) * .7 * (o.partner ? .5 : 1)); if (o.inv) { const s = R5(g * MODAL); S.players[o.inv.p].cash += s; g -= s; } delete S.own[a.v]; p.cash += g; p.sold++; say(S, `menjual ${B(S)[a.v].name} seharga ${rp(g)}`); settle(S); return true; }
+        let g = R5(value(S, a.v) * .7 * (o.partner ? .5 : 1)); if (o.inv) { const s = R5(g * porsi(S, a.v)); S.players[o.inv.p].cash += s; g -= s; } delete S.own[a.v]; p.cash += g; p.sold++; say(S, `menjual ${B(S)[a.v].name} seharga ${rp(g)}`); settle(S); return true; }
       case 'end': if (S.phase !== 'act') return false; next(S); return true;
     }
     return false;
@@ -714,5 +716,10 @@
       used.push(c); return { c, bot: true, lv, cash };
     }));
   }
-  root.Engine = { MUSIM, musim, misi, HADIAH_MISI, PEKAN, FASE, faseOf, RIBA, gelar,  UMUM, BARIS, ISI_BARIS, HADIAH, sideOf, inRow, hasRow,  STAGES, stageSeats, LEVEL_M, KABAR, TINGKAT, BOARDS, B, LEN, SHOPS, isOpen, GR, MODAL, report, trade, full, newsOf, now, mod, CHARS, AKAD, MAX, muraPrice, muraDp, canMura, canQardh, canBid, bidAmt, debt, SECTORS, LEVELS, LEVEL_TEXT, HQ, REP, RATE, create, act, bot, cur, owned, hasSet, buyPrice, upPrice, value, revenue, ops, wealth, score, cardInfo, skillReady, skill2Ready, canUp, rp };
+  root.Engine = { MUSIM, musim, misi, HADIAH_MISI, PEKAN, FASE, faseOf, RIBA, gelar,  UMUM, BARIS, ISI_BARIS, HADIAH, sideOf, inRow, hasRow,  STAGES, stageSeats, LEVEL_M, KABAR, TINGKAT, BOARDS, B, LEN, SHOPS, isOpen, GR, MODAL, porsi, report, trade, full, newsOf, now, mod, CHARS, AKAD, MAX, muraPrice, muraDp, canMura, canQardh, canBid, bidAmt, debt, SECTORS, LEVELS, LEVEL_TEXT, HQ, REP, RATE, create, act, bot, cur, owned, hasSet, buyPrice, upPrice, value, revenue, ops, wealth, score, cardInfo, skillReady, skill2Ready, canUp, rp };
 })(typeof window === 'undefined' ? globalThis : window);
+// Campuran dua warna heksa, p persen warna pertama. Dihitung di sini karena iPhone lama belum mengenal color-mix.
+globalThis.campur = (a, p, b) => {
+  const u = (h) => { const x = String(h).slice(1); return (x.length === 3 ? [...x].map((c) => c + c) : x.match(/../g) || []).map((c) => parseInt(c, 16)); }, A = u(a), Z = u(b);
+  return A.length === 3 && Z.length === 3 && ![...A, ...Z].some(Number.isNaN) ? '#' + A.map((v, i) => Math.round((v * p + Z[i] * (100 - p)) / 100).toString(16).padStart(2, '0')).join('') : a;
+};

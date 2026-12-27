@@ -44,7 +44,7 @@
   const atur = (baru) => { z = Math.max(pas(), Math.min(MAKS, baru)); };
   window.Papan = {
     DAFTAR, CW, CH, taruh, bidak, tanah, get v() { return v; },
-    alas(warna, C, kosong, shut) { const s = C ? `color-mix(in srgb,${C} 78%,#000)` : `color-mix(in srgb,${warna} 45%,#dfe2e8)`, t = C ? `color-mix(in srgb,${C} 45%,#fff)` : shut ? '#eceef1' : kosong ? '#ffffff' : `color-mix(in srgb,${warna} 34%,#fff)`, g = '<g>';
+    alas(warna, C, kosong, shut) { const s = C ? campur(C, 78, '#000') : `${campur(warna,45,'#dfe2e8')}`, t = C ? `${campur(C,45,'#fff')}` : shut ? '#eceef1' : kosong ? '#ffffff' : `${campur(warna,34,'#fff')}`, g = '<g>';
       return `<svg class="alas" viewBox="0 0 124 82" aria-hidden="true">${g}<path d="M4 33v12l58 29V62zM120 33v12L62 74V62z" fill="${s}"/><path d="M62 4l58 29-58 29L4 33z" fill="${t}"/></g></svg>`; },
     siap(jenis, papan, len, letak, pos) { B = papan; xy = letak; if (jenis !== v || len !== n) { v = jenis; n = len; last = null; z = 1; } cam = pos; geser = [0, 0]; },
     gaya: () => last || ubah(), kelas: () => (utuh() ? muat().cara : ''),
