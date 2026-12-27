@@ -93,7 +93,7 @@
     akad: () => `<div class="start">${nav('Buku Akad', 'Akad artinya perjanjian. Kartu terbuka saat kamu memakainya di permainan.')}<div class="book">${Object.keys(AKAD).map((k) => { const a = AKAD[k], on = cfg.akad.includes(k); return `<section class="${on ? 'on' : ''}"><h2>${a.name}</h2><span>Istilah asli: ${a.asli}</span><p>${a.arti}</p>${on ? `<p><b>Di game:</b> ${a.game}</p><p><b>Syarat penting:</b> ${a.syarat}</p><h3>Dalil dan rujukan</h3>${dalil(a.dalil)}` : '<p><b>Belum terbuka</b></p>'}</section>`; }).join('')}</div><p class="note">Kalimat dalil di sini adalah makna ringkas, bukan terjemahan lengkap. Ketuk rujukannya untuk membaca sumbernya. Buku ini untuk belajar, bukan fatwa, dan isinya masih menunggu tinjauan ahli fikih muamalah.</p></div>`,
   };
   // Nomor versi dan pembaruan otomatis. Berkas versi.json dibaca tanpa simpanan browser; kalau lebih baru, halaman dimuat ulang sendiri.
-  const VERSI = '18', RILIS = document.querySelector('meta[name=rilis]')?.content || '';
+  const VERSI = '18.1', RILIS = document.querySelector('meta[name=rilis]')?.content || '';
   const tandaVersi = () => `<p class="versi">Versi ${VERSI}${RILIS ? ' · ' + RILIS : ''} <button data-a="galat">Laporkan masalah</button></p>`;
   Galat.di = () => (S ? 'main ' + S.phase + ' ' + cfg.papan : 'halaman ' + page);
   const galatTeks = () => `Juragan Rimba ${VERSI} ${RILIS}\nLayar ${innerWidth}x${innerHeight}\n${navigator.userAgent}\n` + (Galat.semua().map((g) => `${g.w} ${g.v} ${g.d}: ${g.m} (${g.s})`).join('\n') || 'Tidak ada galat tercatat.');
