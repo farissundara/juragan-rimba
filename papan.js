@@ -81,7 +81,7 @@
     const minta = () => { if (!jalan) jalan = requestAnimationFrame(bingkai); };
     // HP yang tersendat: turunkan mutu gambar satu tingkat, lalu ingat pilihannya
     const ukurLaju = (gerak, t) => { if (!gerak || !lamaT) { catat = []; return; } catat.push(t - lamaT); if (catat.length < 24) return; const m = [...catat].sort((a, b) => a - b)[12]; catat = []; if (m > 42 && Dunia3.turun()) { try { localStorage.setItem('rimba-3d', Dunia3.mutu); } catch (e) { /* lanjut */ } Dunia3.data(isi()); } };
-    const isi = () => { const { S, E, T, C, view, kos } = o.data(), N = E.now(S); return { cols: B.cols, rows: B.rows, xy, musim: E.musim(S), gelap: !!(N && N.fx === 'hujan'), petak: T.map((t, i) => { const q = S.own[i]; return { id: t.id, biz: t.k === 'biz', warna: q ? C[S.players[q.p].c].color : null, lv: q ? q.lv : 0, tutup: t.k === 'biz' && !E.isOpen(S, i) }; }), pemain: S.players.map((p) => ({ id: p.c, kos: (kos || {})[p.c] || '' })) }; };
+    const isi = () => { const { S, E, T, C, view, kos, gaya } = o.data(), N = E.now(S); return { cols: B.cols, rows: B.rows, xy, musim: E.musim(S), gelap: !!(N && N.fx === 'hujan'), petak: T.map((t, i) => { const q = S.own[i]; return { id: t.id, biz: t.k === 'biz', warna: q ? C[S.players[q.p].c].color : null, lv: q ? q.lv : 0, tutup: t.k === 'biz' && !E.isOpen(S, i), gaya: gaya || '' }; }), pemain: S.players.map((p) => ({ id: p.c, kos: (kos || {})[p.c] || '' })) }; };
     const segar = () => { try { Dunia3.data(isi()); } catch (e) { batal(e); } };
     const batal = (e) => { kv = null; memuat = false; if (window.Galat) Galat.catat('papan 3D: ' + (e && e.message || e), 'papan.js', '3d'); if (v === 'd3' && o.gagal) o.gagal(); };
     function muatBerkas() {
@@ -117,13 +117,6 @@
         const tahan = (c) => { c.stopPropagation(); c.preventDefault(); }; el.addEventListener('click', tahan, { capture: true, once: true }); setTimeout(() => el.removeEventListener('click', tahan, { capture: true }), 60); };
       el.addEventListener('wheel', (e) => { e.preventDefault(); const s0 = pusat().s; atur(z * Math.exp(-e.deltaY * .0015)); const s1 = pusat().s; geser = [geser[0] * s1 / s0, geser[1] * s1 / s0]; terap(); last = null; }, { passive: false });
     },
-    contoh(jenis) { const p = {};
-      const kb = '<g>', kt = (x, y, h, a, b, c) => `<path d="M${x} ${y}l14 7v-${h}l-14-7z" fill="${a}"/><path d="M${x + 14} ${y + 7}l14-7v-${h}l-14 7z" fill="${b}"/><path d="M${x} ${y - h}l14-7 14 7-14 7z" fill="${c}"/>`;
-      const rm = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-9 0h18v-9h-18z" fill="#b97b46"/><path d="M-3 0h6v-6h-6z" fill="#ffc561"/><path d="M-13-8Q-8-13-9-20Q0-14 9-20Q8-13 13-8z" fill="${c}"/></g>`, ph = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-2 0h4v-9h-4z" fill="#7a4d2c"/><circle cy="-14" r="9" fill="#5f9d3a"/><circle cx="3" cy="-17" r="5" fill="#a9c74f"/></g>`;
-      p.d3 = '<path d="M0 0h120v80H0z" fill="#93b64c"/>' + ph(12, 24, .8) + ph(108, 22, .9) + ph(6, 62, 1) + '<path d="M36 14h48l22 58H14z" fill="#dcb57c"/><path d="M45 22h30l13 36H32z" fill="#8bb04a"/><ellipse cx="60" cy="47" rx="16" ry="7" fill="#8a6a34"/><ellipse cx="60" cy="46" rx="14" ry="5.500" fill="#c9d24a"/>' + ph(60, 36, 1.1) + rm(40, 24, .55, '#1f86b0') + rm(60, 20, .5, '#d9ab55') + rm(80, 24, .55, '#d62839') + rm(32, 44, .75, '#5a4fcf') + rm(88, 44, .75, '#1f8a55') + rm(26, 70, 1, '#d62839') + rm(60, 71, 1, '#e8d096') + rm(94, 70, 1, '#d9780f');
-      const kl = []; for (let i = 0; i < 7; i++) for (let r = 0; r < 5; r++) if (!i || i === 6 || !r || r === 4) kl.push(`<path d="M${15 + i * 13} ${8 + r * 13}h12v12h-12z" fill="#f0f1f4"/><path d="M${15 + i * 13} ${8 + r * 13}h12v4h-12z" fill="${['#d62839', '#ffc62e', '#1479b8', '#2f9e58', '#7b2fb5'][(i + r * 2) % 5]}"/>`);
-      p.klasik = '<path d="M0 0h120v80H0z" fill="#eceef1"/><rect x="11" y="4" width="98" height="73" rx="6" fill="#ffffff"/><rect x="28" y="21" width="64" height="38" rx="3" fill="#b9e3a9"/>' + kl.join('');
-      p.penuh = '<path d="M0 0h120v80H0z" fill="#ffffff"/><rect x="28" y="21" width="64" height="38" rx="3" fill="#bfe6f8"/><path d="M28 46h64v13H28z" fill="#f5f5f7"/><g fill="#ffc62e"><path d="M33 49h15v7H33zM52 49h15v7H52zM72 49h15v7H72z"/></g>' + kl.join('');
-      return `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${p[jenis]}</svg>`; },
+    contoh: (jenis) => Tema.gambar('p-' + jenis),
   };
 })();
