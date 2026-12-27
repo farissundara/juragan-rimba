@@ -1,7 +1,7 @@
 // Gambar halaman: bangunan, tokoh, dan pemandangan dipotret dari model Kampung Nusantara (3d/foto.js) dan disimpan di gbr/.
 // Pembungkus <svg> tetap sama supaya semua ukuran di CSS berlaku. Kalau gambarnya gagal dimuat, gambar garis yang lama tampil sebagai pengganti.
 (function () {
-  const V = 2, DATA = window.GBR_DATA || null; // naikkan V saat gambar di gbr/ berubah
+  const V = 3, DATA = window.GBR_DATA || null; // naikkan V saat gambar di gbr/ berubah
   const alamat = (n) => (DATA ? DATA[n] || '' : `gbr/${n}.webp?v=${V}`), P0 = window.Place, F0 = Art.full, H0 = Art.head, ganti = new Map();
   const isi = (s) => s.slice(s.indexOf('>') + 1, -6), GAYA = ['bambu', 'marmer', 'lampu'], KOS = ['kebun', 'batik', 'emas', 'jelajah'];
   const gbr = (n, x, y, w, h, lama) => { if (!ganti.has(n)) ganti.set(n, lama); return `<image href="${alamat(n)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet" data-g="${n}"/>`; };

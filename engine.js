@@ -306,6 +306,7 @@
     S.players.forEach((p) => newHand(S, p));
     const acak = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = die(S, i + 1) - 1; [a[i], a[j]] = [a[j], a[i]]; } return a; };
     S.musim = acak(Object.keys(MUSIM)); S.musimN = S.musim[0]; const ms = acak(Object.keys(MISI)); S.players.forEach((p, i) => { if (!ch(p).boss) p.misi = ms[i % ms.length]; });
+    if (seats.some((s) => s.tim != null)) S.tim = seats.map((s) => s.tim);
     if (faseOf(S)) S.fase = 1;
     begin(S); return S;
   }
@@ -316,7 +317,10 @@
   const rp = (n) => (R5(n) < 0 ? '-' : '') + 'Rp' + Math.abs(R5(n)).toLocaleString('id-ID') + ' jt';
 
   const owned = (S, i) => Object.keys(S.own).filter((t) => S.own[t].p === i).map(Number);
-  const hasSet = (S, i, s) => B(S).every((t, k) => t.s !== s || (S.own[k] && S.own[k].p === i));
+  // Main berdua: S.tim berisi nomor tim tiap pemain. Tanpa tim, tiap pemain hanya setim dengan dirinya sendiri.
+  const setim = (S, a, b) => a === b || (!!S.tim && S.tim[a] === S.tim[b]);
+  const teman = (S, i) => (S.tim ? S.tim.findIndex((x, k) => k !== i && x === S.tim[i]) : -1);
+  const hasSet = (S, i, s) => B(S).every((t, k) => t.s !== s || (S.own[k] && setim(S, S.own[k].p, i))); // kelompok dihitung bersama teman setim
   const inRow = (S, i, side) => Object.keys(S.own).reduce((n, t) => n + (S.own[t].p === i && sideOf(S, +t) === side), 0);
   const hasRow = (S, t) => inRow(S, S.own[t].p, sideOf(S, t)) >= ISI_BARIS;
   const buyPrice = (p, t) => R5(B(p)[t].price * (ch(p).buy || 1) * p.mk * (p.plan ? .85 : 1));
@@ -333,8 +337,11 @@
   }
   const fixed = (S, t) => { const o = S.own[t], q = B(S)[t].price * (ch(S.players[o.p]).ops || 1); return { gaji: R5(q * GAJI * (1 + .5 * o.lv)), sewa: hasRow(S, t) ? 0 : R5(q * SEWA) }; };
   const ops = (S, i) => owned(S, i).reduce((a, t) => { const f = fixed(S, t); return a + f.gaji + f.sewa; }, 0);
-  const wealth = (S, i) => S.players[i].cash + debt(S.players[i]) + Object.keys(S.own).reduce((a, t) => { const o = S.own[t], v = value(S, t) * (o.partner ? .5 : 1) - (o.inv ? o.inv.amt : 0); return a + (o.p === i ? v : 0) + (o.inv && o.inv.p === i ? o.inv.amt : 0); }, 0);
+  const piutang = (S, i) => S.players.reduce((a, q) => a - q.owe.reduce((b, o) => b + (o.to === i ? o.left : 0), 0), 0); // yang dipinjam teman tetap milik yang meminjamkan
+  const wealth = (S, i) => S.players[i].cash + debt(S.players[i]) + Object.keys(S.own).reduce((a, t) => { const o = S.own[t], v = value(S, t) * (o.partner ? .5 : 1) - (o.inv ? o.inv.amt : 0); return a + (o.p === i ? v : 0) + (o.inv && o.inv.p === i ? o.inv.amt : 0); }, 0) + piutang(S, i);
   const score = (S, i) => R5(wealth(S, i) + S.players[i].rep * REP);
+  const nilaiTim = (S, i) => S.players.reduce((a, _, k) => a + (setim(S, k, i) ? score(S, k) : 0), 0);
+  const menang = (S, i) => { const n = nilaiTim(S, i); return S.players.every((_, k) => nilaiTim(S, k) <= n); };
 
   // Usaha berjalan: pengunjung datang, bahan dibeli, gaji dan sewa dibayar. Hari diisi 1 untuk perkiraan tanpa acak.
   function trade(S, t, day) {
@@ -359,15 +366,15 @@
   }
 
   function begin(S, again) {
-    const p = cur(S); p.plan = p.gas = p.lembur = 0; if (p.cd) p.cd--; if (p.cd2) p.cd2--;
+    const p = cur(S); p.plan = p.gas = p.lembur = p.bantu = 0; if (p.cd) p.cd--; if (p.cd2) p.cd2--;
     S.steps = 0; S.upped = 0; S.card = null; S.offer = null; S.guest = null; S.books = null;
     if (again) { S.phase = 'roll'; return; }
-    if (faseOf(S) > 1 && p.c !== 'baron' && p.cash < 60 && p.cash > 0) { const b = S.players.find((q) => q.c === 'baron'); if (b) { const g = Math.min(10, p.cash); p.cash -= g; b.cash += g; say(S, `terkena Jerat Bunga Baron, kehilangan ${rp(g)}`); } }
+    if (faseOf(S) > 1 && p.c !== 'baron' && p.cash < 60 && p.cash > 0) { const b = S.players.find((q) => q.c === 'baron'); if (b && !setim(S, S.players.indexOf(b), S.turn)) { const g = Math.min(10, p.cash); p.cash -= g; b.cash += g; say(S, `terkena Jerat Bunga Baron, kehilangan ${rp(g)}`); } }
     if (faseOf(S) === 3 && p.rep > 0 && p.owe.some((o) => o.riba)) { p.rep--; say(S, 'masih terjerat utang bunga, kepercayaan turun 1'); }
     p.owe = p.owe.filter((o) => {
       let n = o.each < 0 ? Math.max(o.each, o.left) : (--o.wait > 0 ? 0 : o.left);
       if (n < 0 && p.cash + n < 0) { say(S, `belum mampu membayar ${o.name}, diberi waktu tanpa bunga`); return true; }
-      p.cash += n; o.left -= n; if (n) say(S, `${n < 0 ? 'membayar' : 'menerima'} ${o.name}: ${rp(Math.abs(n))}`);
+      p.cash += n; o.left -= n; if (o.to != null) S.players[o.to].cash -= n; if (n) say(S, `${n < 0 ? 'membayar' : 'menerima'} ${o.name}: ${rp(Math.abs(n))}`);
       return o.left !== 0;
     });
     books(S); if (p.gudang) p.gudang--; p.viral = 0;
@@ -376,8 +383,9 @@
   // tentukan apa yang harus dilakukan pemain: menutup kas minus, menjawab tawaran, berjalan, atau bertindak
   function resume(S) {
     const p = cur(S);
+    if (!S.steps) { const k = S.offers.findIndex((f) => f.k === 'bantu' && f.to === S.turn); if (k >= 0) { if (S.players[S.offers[k].from].cash >= S.offers[k].amt) { S.card = { k: 'tawaran', i: k }; S.phase = 'choice'; return; } S.offers.splice(k, 1); say(S, 'batal menerima bantuan, kas temannya sudah terpakai'); } }
     if (p.cash < 0) { if (owned(S, S.turn).length) { S.phase = 'debt'; return; } broke(S); }
-    if (!S.steps && faseOf(S) && p.c !== 'baron' && S.round % 5 === 2 && p.riba !== S.round) { p.riba = S.round; if (!p.owe.some((o) => o.riba)) { S.card = { k: 'riba', i: 0 }; S.phase = 'choice'; return; } }
+    if (!S.steps && faseOf(S) && p.c !== 'baron' && !(S.tim && S.tim[S.turn]) && S.round % 5 === 2 && p.riba !== S.round) { p.riba = S.round; if (!p.owe.some((o) => o.riba)) { S.card = { k: 'riba', i: 0 }; S.phase = 'choice'; return; } }
     if (!S.steps && S.pesan && S.pesan.i === S.turn) { const o = S.pesan; if (S.own[o.a] && S.own[o.a].p === o.i && S.own[o.b] && S.own[o.b].p === o.j) { S.card = { k: 'pesanan', i: 0 }; S.phase = 'choice'; return; } S.pesan = null; }
     if (!S.steps) for (let k = 0; k < S.offers.length; k++) {
       const f = S.offers[k]; if (f.to !== S.turn) continue; const o = S.own[f.t];
@@ -436,6 +444,8 @@
     if (C.k === 'pesanan') { const o = S.pesan, nm = ch(S.players[o.j]).name, X = B(S)[o.a].name, Y = B(S)[o.b].name;
       return { kind: 'pesanan', t: o.a, from: o.j, title: 'Pesanan besar', text: `${o.w} memesan paket dari dua usaha sekaligus. Kamu punya ${X}, ${nm} punya ${Y}.`, opts: [{ label: `Ajak ${nm}, kerjakan bagian masing-masing`, cash: 0, rep: 0, ajak: 1, note: `kalau ${nm} setuju, masing-masing dibayar ${rp(o.amt)} dan kepercayaan +1` }, { label: 'Kerjakan sebagian sendiri', cash: R5(o.amt * .4), rep: 0 }, { label: 'Lewatkan', cash: 0, rep: 0 }] }; }
     if (C.k === 'tawaran' && S.offers[C.i].k === 'kongsi') { const f = S.offers[C.i], nm = ch(S.players[f.from]).name; return { kind: 'tawaran', t: f.t, from: f.from, title: `${nm} mengajak kerja bersama`, text: `Pesanan besar butuh ${B(S)[f.a].name} milik ${nm} dan ${B(S)[f.t].name} milikmu. Pemesan membayar tiap usaha untuk bagiannya sendiri.`, opts: [{ label: 'Setuju, kerjakan bersama', cash: f.amt, rep: 1, deal: 1, note: `${nm} juga dapat ${rp(f.amt)}` }, { label: 'Tolak dengan baik', cash: 0, rep: 0 }] }; }
+    if (C.k === 'tawaran' && S.offers[C.i].k === 'bantu') { const f = S.offers[C.i], nm = ch(S.players[f.from]).name, h = f.v === 'hibah';
+      return { kind: 'bantuan', from: f.from, title: h ? `${nm} ingin memberi` : `${nm} ingin meminjami`, text: h ? `${nm} memberi ${rp(f.amt)}. Ini pemberian, tidak perlu dikembalikan.` : `${nm} meminjamkan ${rp(f.amt)}. Kamu mengembalikan tepat ${rp(f.amt)}, dicicil 4 giliran.`, opts: [{ label: 'Terima, terima kasih', cash: f.amt, rep: 0, deal: 1, later: h ? 0 : [-f.amt, 4] }, { label: 'Tidak perlu, simpan saja', cash: 0, rep: 0 }] }; }
     if (C.k === 'tawaran') {
       const f = S.offers[C.i], nm = ch(S.players[f.from]).name, T = B(S)[f.t], v = value(S, f.t);
       return f.k === 'beli' ? { kind: 'tawaran', t: f.t, from: f.from, title: `${nm} ingin membeli`, text: `${nm} menawar ${T.name} seharga ${rp(f.amt)}. Nilainya sekarang ${rp(v)}.`, opts: [{ label: 'Setuju, jual', cash: f.amt, rep: 0, deal: 1 }, { label: 'Tolak dengan baik', cash: 0, rep: 0 }] }
@@ -461,7 +471,10 @@
     if (K.low) S.players.slice().sort((a, b) => a.cash - b.cash)[0].cash += K.low;
   }
   const canUp = (S, t) => S.own[t] && S.own[t].p === S.turn && S.own[t].lv < MAX;
-  function owe(p, name, total, n) { p.owe.push(total < 0 ? { name, left: total, each: -Math.ceil(-total / n) } : { name, left: total, each: total, wait: n }); }
+  function owe(p, name, total, n, to) { p.owe.push(total < 0 ? { name, left: total, each: -Math.ceil(-total / n), ...(to == null ? {} : { to }) } : { name, left: total, each: total, wait: n }); }
+  // Bantuan untuk teman setim: hibah atau pinjaman tanpa tambahan. Dijawab temannya di awal gilirannya.
+  const BANTU = 50, BUTUH = 60;
+  function canBantu(S, v) { const k = teman(S, S.turn), p = cur(S); return k >= 0 && S.phase === 'act' && !p.bantu && p.cash >= BANTU && !S.offers.some((f) => f.k === 'bantu' && f.to === k) && (v !== 'qardh' || !S.players[k].owe.some((o) => o.to != null)); }
   const canMura = (S) => S.offer != null && cur(S).cash >= muraDp(cur(S), S.offer) && !cur(S).owe.some((o) => o.name === 'cicilan usaha');
   const canQardh = (S) => (S.phase === 'debt' || (S.phase === 'act' && cur(S).cash < 60)) && !cur(S).owe.some((o) => o.name === 'pinjaman komunitas');
   // catatan laporan tiap usaha
@@ -489,7 +502,7 @@
   function hadiah(S) {
     S.players.forEach((p, i) => { p.bon = p.bon || {};
       const give = (id, k, name, text) => { if (p.bon[id]) return; p.bon[id] = 1; const [c, q] = HADIAH[k]; p.cash += c; p.rep += q; S.hadiah = { n: (S.hadiah ? S.hadiah.n : 0) + 1, i, k, name }; say(S, `menguasai ${name}: hadiah ${rp(c)}, kepercayaan naik ${q}. ${text}`, i); };
-      Object.keys(SECTORS).forEach((s) => { if (B(S).some((t) => t.s === s) && hasSet(S, i, s)) give(s, 'kelompok', 'kelompok ' + SECTORS[s][0], 'Pengunjung dan tarifnya naik.'); });
+      Object.keys(SECTORS).forEach((s) => { if (B(S).some((t) => t.s === s) && hasSet(S, i, s) && B(S).some((t, k) => t.s === s && S.own[k].p === i)) give(s, 'kelompok', 'kelompok ' + SECTORS[s][0], 'Pengunjung dan tarifnya naik.'); });
       const m = misi(S, i); if (m && !m.ok && m.now >= m.n) { p.misiOk = 1; p.cash += HADIAH_MISI[0]; p.rep += HADIAH_MISI[1]; S.hadiah = { n: (S.hadiah ? S.hadiah.n : 0) + 1, i, k: 'misi', name: m.t }; say(S, `menyelesaikan misi "${m.t}": dapat ${rp(HADIAH_MISI[0])}, kepercayaan naik ${HADIAH_MISI[1]}`, i); }
       BARIS.forEach((n, k) => { if (inRow(S, i, k) >= ISI_BARIS) give('b' + k, 'baris', n.toLowerCase(), 'Bebas sewa dan bahan lebih murah di sana.'); });
     });
@@ -541,7 +554,8 @@
     if (C.k === 'pesanan') { const q = S.pesan; S.pesan = null; if (o.ajak) { S.offers.push({ from: S.turn, to: q.j, t: q.b, a: q.a, k: 'kongsi', amt: q.amt }); say(S, `mengajak ${ch(S.players[q.j]).name} mengerjakan pesanan besar`); } else if (o.cash) { p.cash += o.cash; say(S, `mengerjakan sebagian pesanan, dapat ${rp(o.cash)}`); } else say(S, 'melewatkan pesanan besar'); resume(S); return true; }
     if (C.k === 'tawaran') {
       const f = S.offers.splice(C.i, 1)[0], q = S.players[f.from], w = S.own[f.t], nm = ch(q).name;
-      if (o.deal && f.k === 'kongsi') { p.cash += f.amt; q.cash += f.amt; p.rep++; q.rep++; p.kongsi++; q.kongsi++; learn(S, 'bai'); say(S, `dan ${nm} menyelesaikan pesanan besar, masing-masing dibayar ${rp(f.amt)}`); }
+      if (o.deal && f.k === 'bantu') { if (p.cash < BUTUH) q.rep++; q.cash -= f.amt; p.cash += f.amt; q.kongsi++; if (f.v === 'hibah') q.beri += f.amt; else { owe(p, 'pinjaman ' + nm, -f.amt, 4, f.from); learn(S, 'qardh'); } say(S, `menerima ${f.v === 'hibah' ? 'pemberian' : 'pinjaman tanpa tambahan'} ${rp(f.amt)} dari ${nm}`); }
+      else if (o.deal && f.k === 'kongsi') { p.cash += f.amt; q.cash += f.amt; p.rep++; q.rep++; p.kongsi++; q.kongsi++; learn(S, 'bai'); say(S, `dan ${nm} menyelesaikan pesanan besar, masing-masing dibayar ${rp(f.amt)}`); }
       else if (!o.deal) say(S, `menolak tawaran ${nm} dengan baik`);
       else { q.cash -= f.amt; 
         if (f.k === 'modal') { p.cash += f.amt; w.inv = { p: f.from, amt: f.amt, got: 0, v: value(S, f.t) }; learn(S, 'musyarakah'); say(S, `menerima modal ${rp(f.amt)} dari ${nm} untuk ${B(S)[f.t].name}`); }
@@ -583,8 +597,8 @@
         if (p.c === 'raras') { p.viral = 1; p.rep += 2; const g = 3 * Math.min(p.rep, 25); p.cash += g; say(S, `pakai Cerita Menyentuh: kepercayaan naik 2, dapat ${rp(g)}, pemasukan naik separuh satu putaran`); }
         if (p.c === 'gora') { p.extra = 1; p.cash += 55; say(S, 'pakai Gaspol, akan jalan lagi tanpa bayar di usaha lawan'); }
         if (p.c === 'wira') { const n = a.v | 0; if (S.phase !== 'roll' || n < 1 || n >= LEN(S)) return false; p.cd = cd; p.plan = 1; say(S, `pakai Rencana Matang, menuju ${B(S)[(p.pos + n) % LEN(S)].name}`); move(S, n); return true; }
-        if (p.c === 'rubi') { let g = 0; S.players.forEach((q) => { if (q !== p) { const x = Math.min(15, Math.max(0, q.cash)); q.cash -= x; g += x; } }); p.cash += g; say(S, `memakai Timbangan Curang, mengambil ${rp(g)}`); }
-        if (p.c === 'baron') { const q = S.players.filter((x) => x !== p).sort((x, y) => y.cash - x.cash)[0], g = R5(Math.max(0, q.cash) * .1); q.cash -= g; p.cash += g; say(S, `menagih paksa ${ch(q).name}: ${rp(g)}`); }
+        if (p.c === 'rubi') { let g = 0; S.players.forEach((q, j) => { if (!setim(S, j, S.turn)) { const x = Math.min(15, Math.max(0, q.cash)); q.cash -= x; g += x; } }); p.cash += g; say(S, `memakai Timbangan Curang, mengambil ${rp(g)}`); }
+        if (p.c === 'baron') { const q = S.players.filter((x, j) => !setim(S, j, S.turn)).sort((x, y) => y.cash - x.cash)[0], g = R5(Math.max(0, q.cash) * .1); q.cash -= g; p.cash += g; say(S, `menagih paksa ${ch(q).name}: ${rp(g)}`); }
         p.cd = p.c === 'baron' && faseOf(S) === 3 ? cd - 1 : cd; return true; }
       case 'skill2': return skill2(S);
       case 'mura': return S.phase === 'act' && canMura(S) && buy(S, S.offer, 0, 1);
@@ -596,6 +610,7 @@
         say(S, `memperkuat ${LEVELS[o.lv - 1]} di ${B(S)[a.v].name} (${rp(c)})`); return true; }
       case 'bid': { if (!['beli', 'modal'].includes(a.v) || !canBid(S, a.v)) return false; const o = S.own[S.guest], amt = bidAmt(S, a.v);
         S.offers.push({ from: S.turn, to: o.p, t: S.guest, k: a.v, amt }); say(S, `${a.v === 'beli' ? 'menawar' : 'menawarkan modal untuk'} ${B(S)[S.guest].name} milik ${ch(S.players[o.p]).name}: ${rp(amt)}`); return true; }
+      case 'bantu': { if (!['hibah', 'qardh'].includes(a.v) || !canBantu(S, a.v)) return false; const k = teman(S, S.turn); p.bantu = 1; S.offers.push({ from: S.turn, to: k, k: 'bantu', v: a.v, amt: BANTU }); say(S, `menawarkan ${a.v === 'hibah' ? 'pemberian' : 'pinjaman tanpa tambahan'} ${rp(BANTU)} untuk ${ch(S.players[k]).name}`); return true; }
       case 'choose': return S.phase === 'choice' && choose(S, a);
       case 'partner': { const o = S.own[a.v]; if (!o || o.p !== S.turn || o.partner || o.inv || !(S.phase === 'act' || S.phase === 'debt')) return false;
         const g = R5(value(S, a.v) * .5); o.partner = 1; o.cost = (o.cost || 0) - g; p.cash += g; learn(S, 'musyarakah'); say(S, `mengajak patungan di ${B(S)[a.v].name}, dapat ${rp(g)}`); settle(S); return true; }
@@ -651,14 +666,14 @@
   // Bot: menilai tiap langkah dengan aturan sederhana.
   function landScore(S, n) {
     const p = cur(S), L = LEN(S), t = (p.pos + n) % L, T = B(S)[t], o = S.own[t]; let s = p.pos + n >= L ? 60 : 0;
-    if (T.k === 'biz') { if (!o) s += isOpen(S, t) && p.cash >= buyPrice(p, t) + 30 ? 50 + T.price * .3 + 40 * B(S).filter((x, i) => x.s === T.s && S.own[i] && S.own[i].p === S.turn).length + 14 * Math.min(2, inRow(S, S.turn, sideOf(S, t))) : 0; else if (o.p !== S.turn) s += 38 - revenue(S, t) * .6; }
+    if (T.k === 'biz') { if (!o) s += isOpen(S, t) && p.cash >= buyPrice(p, t) + 30 ? 50 + T.price * .3 + 40 * B(S).filter((x, i) => x.s === T.s && S.own[i] && setim(S, S.own[i].p, S.turn)).length + 14 * Math.min(2, inRow(S, S.turn, sideOf(S, t))) : 0; else if (o.p !== S.turn) s += setim(S, o.p, S.turn) ? 34 : 38 - revenue(S, t) * .6; }
     else s += { peluang: 24, hikmah: 8, kabar: 10, umum: 20, masjid: 10, hq: 0 }[T.k];
     return s;
   }
   function pilih(S) { // nilai tiap pilihan kartu
     const p = cur(S), c = cardInfo(S), mine = owned(S, S.turn), left = S.rounds - S.round; let bi = 0, bs = -1e9;
-    if (c.kind === 'riba') return 0; if (c.kind === 'pesanan') return 0;
-    if (c.kind === 'tawaran') { if (S.offers[S.card.i].k === 'kongsi') return 0; const f = S.offers[S.card.i], pair = hasSet(S, S.turn, B(S)[f.t].s); return f.k === 'beli' ? (left < 5 || (!pair && p.cash < 500) ? 0 : 1) : (p.cash < 420 && left > 2 ? 0 : 1); }
+    if (c.kind === 'riba' || c.kind === 'bantuan') return 0; if (c.kind === 'pesanan') return 0;
+    if (c.kind === 'tawaran') { if (S.offers[S.card.i].k === 'kongsi' || S.offers[S.card.i].k === 'bantu') return 0; const f = S.offers[S.card.i], pair = hasSet(S, S.turn, B(S)[f.t].s); return f.k === 'beli' ? (left < 5 || (!pair && p.cash < 500) ? 0 : 1) : (p.cash < 420 && left > 2 ? 0 : 1); }
     const top = best(S)[0], jual = top != null ? Math.max(5, trade(S, top, 1).gross * .6) : 0, up = topUp(S);
     c.opts.forEach((o, i) => { let s = o.cash + (o.later ? o.later[0] : 0) + o.rep * (ch(p).boss ? 0 : REP) + (o.free && up != null ? 60 * o.free : 0) + (o.shield ? 12 : 0) + (o.home ? 90 : 0) - (p.cash + o.cash < 0 ? 200 : 0);
       s += (o.ramai || 0) * jual - (o.tutup ? jual * 1.6 : 0) - (o.turun && mine.some((t) => S.own[t].lv) ? 60 : 0) + (o.kup && up != null && left ? upPrice(S, up) * .45 : 0) + (o.bulan ? jual * mine.length * .7 : 0) + (o.near && nearest(S) ? 40 : 0) + (o.to || o.maju ? 25 : 0) + (o.extra && left ? 65 : 0) + (o.izin ? 30 : 0) + (o.hand ? 5 : 0) - (o.macet ? 20 : 0) + Math.min(o.cool || 0, Math.max(p.cd, p.cd2)) * 8;
@@ -678,7 +693,7 @@
     if (skillReady(S) && !lazy) {
       if (p.c === 'arga' && full(S)) return { t: 'skill' };
       if (p.c === 'arga' || p.c === 'timbun') { const c = T.map((t, i) => i).filter((i) => T[i].k === 'biz' && !S.own[i] && isOpen(S, i) && p.cash >= buyPrice(p, i) + 60)
-        .map((i) => [i, T[i].price + 90 * T.filter((x, k) => x.s === T[i].s && S.own[k] && S.own[k].p === S.turn).length]).sort((x, y) => y[1] - x[1])[0]; if (c) return { t: 'skill', v: c[0] }; }
+        .map((i) => [i, T[i].price + 90 * T.filter((x, k) => x.s === T[i].s && S.own[k] && setim(S, S.own[k].p, S.turn)).length]).sort((x, y) => y[1] - x[1])[0]; if (c) return { t: 'skill', v: c[0] }; }
       else if (p.c === 'wira') { let bn = 0, bs = 70; for (let n = 1; n < L; n++) { const s = landScore(S, n); if (s > bs) { bs = s; bn = n; } } if (bn) return { t: 'skill', v: bn }; }
       else if (p.c === 'bimo') { if (S.phase === 'act' && mine.length > 1) return { t: 'skill' }; }
       else if (p.c === 'raras') { if (S.phase === 'act' && mine.length > 0) return { t: 'skill' }; }
@@ -691,9 +706,10 @@
     if (S.offer != null && !lazy && canMura(S) && p.cash >= muraDp(p, S.offer) + 60 && S.round < S.rounds - 3) return { t: 'mura' };
     if (!S.upped && !lazy && S.round < S.rounds) { const c = mine.filter((t) => canUp(S, t) && p.cash >= upPrice(S, t) + 90).sort((x, y) => (hasSet(S, S.turn, T[y].s) - hasSet(S, S.turn, T[x].s)) || T[y].price - T[x].price)[0]; if (c != null) return { t: 'up', v: c }; }
     if (S.guest != null && !lazy && S.round < S.rounds - 3) {
-      if (canBid(S, 'beli') && mine.some((t) => T[t].s === T[S.guest].s) && p.cash > bidAmt(S, 'beli') + 60) return { t: 'bid', v: 'beli' };
+      if (canBid(S, 'beli') && !setim(S, S.own[S.guest].p, S.turn) && mine.some((t) => T[t].s === T[S.guest].s) && p.cash > bidAmt(S, 'beli') + 60) return { t: 'bid', v: 'beli' };
       if (canBid(S, 'modal') && p.cash > bidAmt(S, 'modal') + 130) return { t: 'bid', v: 'modal' };
     }
+    const tm = teman(S, S.turn); if (tm >= 0 && !ch(p).boss && !ch(S.players[tm]).boss && S.players[tm].cash < BUTUH && p.cash > 220 && canBantu(S, 'hibah')) return { t: 'bantu', v: 'hibah' };
     const bk = mine.find((t) => S.own[t].partner && p.cash > value(S, t) * .5 + 150); if (bk != null) return { t: 'buyback', v: bk };
     return { t: 'end' };
   }
@@ -705,10 +721,26 @@
     { name: 'Pindah ke kota', rounds: 14, foe: [['wira', 0], ['arga', 1]], text: 'Kota Niaga penuh perencana ulung. Wira dan Arga sudah menunggumu.', lesson: 'Tepati janji dan akad yang sudah kamu buat.', dalil: [['Q', 'QS Al-Ma\'idah: 1', 'Penuhilah akad.', 'https://quran.com/id/al-maidah/1'], ['H', 'HR Bukhari 33', 'Berdusta, ingkar janji, dan berkhianat adalah tanda orang munafik.', 'https://www.hadits.id/hadits/bukhari/33']] },
     { name: 'Bazar besar', rounds: 14, foe: [['gora', 1], ['raras', 0]], text: 'Semua pengusaha kota turun ke bazar. Pilih langkahmu baik-baik.', lesson: 'Jual beli harus atas dasar suka sama suka.', dalil: [['Q', 'QS An-Nisa: 29', 'Perdagangan harus saling rela.', 'https://quran.com/id/an-nisa/29'], ['H', 'HR Bukhari 2079, Muslim 1532', 'Jujur dan terbuka membuat jual beli diberkahi.', 'https://www.hadits.id/hadits/bukhari/2079']] },
     { name: 'Tuan Timbun, Si Penimbun', rounds: 18, foe: [['timbun', 1, 600], ['raras', 0]], text: 'Tuan Timbun menyembunyikan barang supaya harganya melonjak. Warga kesulitan.', lesson: 'Menimbun bahan pokok adalah perbuatan dosa.', dalil: [['H', 'HR Muslim 1605', 'Orang yang menimbun bahan pokok itu berdosa.', 'https://www.hadits.id/hadits/muslim/1605']] },
-    { name: 'Pelabuhan', rounds: 16, foe: [['bimo', 1], ['wira', 1]], text: 'Pelabuhan Besar membuka jalan ke pasar yang lebih luas.', lesson: 'Catat setiap utang dan perjanjian.', dalil: [['Q', 'QS Al-Baqarah: 282', 'Catat utang yang punya batas waktu dengan adil.', 'https://quran.com/id/al-baqarah/282'], ['U', 'Ibnu Abbas', 'Ayat ini mencakup jual beli yang dibayar di muka.', 'https://almanhaj.or.id/3029-jual-beli-salam-dan-syaratnya.html']] },
+    { name: 'Pelabuhan', rounds: 16, foe: [['bimo', 1, 430], ['wira', 1, 430]], text: 'Pelabuhan Besar membuka jalan ke pasar yang lebih luas.', lesson: 'Catat setiap utang dan perjanjian.', dalil: [['Q', 'QS Al-Baqarah: 282', 'Catat utang yang punya batas waktu dengan adil.', 'https://quran.com/id/al-baqarah/282'], ['U', 'Ibnu Abbas', 'Ayat ini mencakup jual beli yang dibayar di muka.', 'https://almanhaj.or.id/3029-jual-beli-salam-dan-syaratnya.html']] },
     { name: 'Badai usaha', rounds: 16, foe: [['arga', 1], ['gora', 1], ['raras', 0]], text: 'Tiga pesaing kuat, satu pelabuhan. Mentalmu diuji di sini.', lesson: 'Kalau ada yang kesulitan membayar, beri dia waktu.', dalil: [['Q', 'QS Al-Baqarah: 280', 'Beri waktu sampai ia lapang.', 'https://quran.com/id/al-baqarah/280'], ['H', 'HR Bukhari 2078', 'Seorang pedagang memaafkan utang orang yang kesulitan, lalu Allah memaafkannya.', 'https://www.hadits.id/hadits/bukhari/2078']] },
     { name: 'Baron, Si Rentenir', rounds: 20, foe: [['baron', 1, 720], ['wira', 0]], text: 'Baron meminjamkan uang dengan bunga sampai warga terjerat. Bebaskan pelabuhan dengan bisnis yang halal.', lesson: 'Allah menghalalkan jual beli dan mengharamkan riba.', dalil: [['Q', 'QS Al-Baqarah: 275-276', 'Allah memusnahkan riba dan menyuburkan sedekah.', 'https://quran.com/id/al-baqarah/275-280'], ['H', 'HR Muslim 1598', 'Pemakan riba, pemberinya, pencatatnya, dan dua saksinya sama-sama dilaknat.', 'https://www.hadits.id/hadits/muslim/1598'], ['U', 'Ibnu Qudamah, Al-Mughni 6/436', 'Pinjaman yang mensyaratkan tambahan itu haram, tanpa perbedaan pendapat.', 'https://rumaysho.com/15186-sepakat-ulama-utang-piutang-yang-ada-keuntungan-dihukumi-riba.html']] },
   ];
+  // Petualangan berdua: selalu dua lawan dua, giliran berselang-seling, nilai tim dijumlahkan.
+  const BERDUA = [
+    { rounds: 10, foe: [['bimo', 0, 600], ['raras', 0, 600]], text: 'Kalian baru membuka usaha di Pasar Kampung. Bimo dan Raras mengajak berlomba dengan sehat.' },
+    { rounds: 11, foe: [['raras', 0, 700], ['gora', 0, 700]] },
+    { rounds: 12, foe: [['rubi', 1, 700], ['bimo', 1]] },
+    { rounds: 12, foe: [['wira', 1], ['arga', 1]] },
+    { rounds: 12, foe: [['gora', 1, 600], ['raras', 0, 700]] },
+    { rounds: 13, foe: [['timbun', 1, 600], ['raras', 1]] },
+    { rounds: 13, foe: [['bimo', 1, 430], ['wira', 1, 430]] },
+    { rounds: 13, foe: [['arga', 1, 470], ['gora', 1, 470]], text: 'Dua pesaing terkuat, satu pelabuhan. Mental kalian diuji di sini.' },
+    { rounds: 14, foe: [['baron', 1, 850], ['wira', 1]] },
+  ];
+  function duoSeats(k, a, b) {
+    const used = [a, b], F = BERDUA[k].foe, f = F.map(([c, lv, cash]) => { if (used.includes(c)) c = ['bimo', 'raras', 'gora', 'wira', 'arga'].find((x) => !used.includes(x) && !F.some((y) => y[0] === x)); used.push(c); return { c, bot: true, lv, cash, tim: 1 }; });
+    return [{ c: a, bot: false, tim: 0 }, f[0], { c: b, bot: false, tim: 0 }, f[1]];
+  }
   function stageSeats(k, me) {
     const used = [me], free = ['bimo', 'raras', 'gora', 'wira', 'arga'];
     return [{ c: me, bot: false }].concat(STAGES[k].foe.map(([c, lv, cash]) => {
@@ -716,7 +748,7 @@
       used.push(c); return { c, bot: true, lv, cash };
     }));
   }
-  root.Engine = { MUSIM, musim, misi, HADIAH_MISI, PEKAN, FASE, faseOf, RIBA, gelar,  UMUM, BARIS, ISI_BARIS, HADIAH, sideOf, inRow, hasRow,  STAGES, stageSeats, LEVEL_M, KABAR, TINGKAT, BOARDS, B, LEN, SHOPS, isOpen, GR, MODAL, porsi, report, trade, full, newsOf, now, mod, CHARS, AKAD, MAX, muraPrice, muraDp, canMura, canQardh, canBid, bidAmt, debt, SECTORS, LEVELS, LEVEL_TEXT, HQ, REP, RATE, create, act, bot, cur, owned, hasSet, buyPrice, upPrice, value, revenue, ops, wealth, score, cardInfo, skillReady, skill2Ready, canUp, rp };
+  root.Engine = { MUSIM, musim, misi, HADIAH_MISI, PEKAN, FASE, faseOf, RIBA, gelar,  UMUM, BARIS, ISI_BARIS, HADIAH, sideOf, inRow, hasRow,  STAGES, stageSeats, BERDUA, duoSeats, setim, teman, nilaiTim, menang, canBantu, BANTU, BUTUH, LEVEL_M, KABAR, TINGKAT, BOARDS, B, LEN, SHOPS, isOpen, GR, MODAL, porsi, report, trade, full, newsOf, now, mod, CHARS, AKAD, MAX, muraPrice, muraDp, canMura, canQardh, canBid, bidAmt, debt, SECTORS, LEVELS, LEVEL_TEXT, HQ, REP, RATE, create, act, bot, cur, owned, hasSet, buyPrice, upPrice, value, revenue, ops, wealth, score, cardInfo, skillReady, skill2Ready, canUp, rp };
 })(typeof window === 'undefined' ? globalThis : window);
 // Campuran dua warna heksa, p persen warna pertama. Dihitung di sini karena iPhone lama belum mengenal color-mix.
 globalThis.campur = (a, p, b) => {

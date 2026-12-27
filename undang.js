@@ -58,7 +58,7 @@
           const { u, c, pk: k, bye } = p.presence; if (!str(u, 12) || u === id) continue;
           const i = r.s.findIndex((s) => s[0] === u), dipakai = r.s.map((s) => s[1]);
           if (bye) { if (i > 0) { r.s.splice(i, 1); delete lihat[u]; } continue; }
-          if (i < 0) { if (r.s.length < 4) { r.s.push([u, IDS.includes(c) && !dipakai.includes(c) ? c : IDS.find((x) => !dipakai.includes(x))]); lihat[u] = { t: kini, pk: k }; } } else {
+          if (i < 0) { if (r.s.length < (Net.code[0] === '2' ? 2 : 4)) { r.s.push([u, IDS.includes(c) && !dipakai.includes(c) ? c : IDS.find((x) => !dipakai.includes(x))]); lihat[u] = { t: kini, pk: k }; } } else {
             const l = lihat[u] || (lihat[u] = { pk: k }); l.t = kini;
             if (k !== l.pk) { l.pk = k; if (IDS.includes(c) && !dipakai.includes(c)) r.s[i][1] = c; }
           }
@@ -109,8 +109,9 @@
     Object.assign(Net, {
       jenis: 'undang', user: id, ruang: [], hadir: [],
       login: async () => {}, logout: async () => {},
-      async create(c) {
-        await masuk(acak(6)); log = []; mau = c;
+      async create(c, awal = '') {
+        let kd; do kd = awal + acak(6 - awal.length); while (!awal && kd[0] === '2');
+        await masuk(kd); log = []; mau = c;
         r = { h: id, st: 'lobby', sd: null, rd: null, s: [[id, c]], as: {} }; putar();
       },
       async join(code, wish) {

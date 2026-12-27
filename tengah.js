@@ -1,47 +1,15 @@
-// Isi bagian tengah papan klasik. Tiga pilihan, semuanya membaca keadaan permainan yang sedang berjalan.
+// Panggung Cerita: isi tengah papan klasik. Menampilkan tempat yang sedang didatangi, lengkap dengan cuacanya.
 // Ukuran huruf mengikuti --u (tinggi papan), supaya tetap terbaca saat seluruh papan terlihat.
 (function () {
-  const DAFTAR = [
-    ['kota', 'Kota Tumbuh', 'Bangunan muncul dan membesar tiap ada usaha dibuka.'],
-    ['panggung', 'Panggung Cerita', 'Tempat yang sedang didatangi, lengkap dengan cuacanya.'],
-    ['musim', 'Lingkar Musim', 'Putaran, musim, bidang ramai, dan toko yang segera buka.'],
-  ];
   const f1 = (x) => Math.round(x * 10) / 10;
   const letak = (x, y, w, h) => `left:${f1(x)}px;top:${f1(y)}px;width:${f1(w)}px;height:${f1(h)}px`;
-  const pohon = (x, y, s = 1) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><ellipse cx="4" cy="2" rx="16" ry="5" fill="#0002"/><path d="M-4 0h8v-18h-8z" fill="#a98668"/><circle cy="-32" r="17" fill="#4db56a"/><path d="M5-48a17 17 0 0 1 0 32q9-16 0-32z" fill="#3c9c59"/><circle cx="-6" cy="-38" r="4" fill="#8fdca2"/></g>`;
-  const wajik = (x, y, a, b, isi, lain = '') => `<path d="M${f1(x)} ${f1(y - b)}L${f1(x + a)} ${f1(y)}L${f1(x)} ${f1(y + b)}L${f1(x - a)} ${f1(y)}Z" fill="${isi}" ${lain}/>`;
-
-  // Kota Tumbuh: satu kavling untuk tiap usaha. Kavling kosong berupa taman, lalu berubah saat ada yang membukanya.
-  function kota(k, w, h) {
-    const { T, S, C, E, Tema } = k, toko = T.map((t, i) => [t, i]).filter(([t]) => t.k === 'biz'), baris = [];
-    for (let i = 0, g = 0; i < toko.length; g++) { const n = g % 2 ? 2 : 3; baris.push(toko.slice(i, i + n)); i += n; }
-    const jy = (h - 150) / Math.max(1, baris.length - 1), a = Math.min(76, 76), b = Math.min(38, jy * .46); let tanah = '', rumah = '', n = 0; baris.forEach((r, g) => { if (r.length < 3) tanah += pohon(26, 104 + g * jy, 1.1) + pohon(w - 28, 112 + g * jy, 1.1); });
-    baris.forEach((r, g) => r.forEach(([t, i], j) => {
-      const x = w / 2 + (j - (r.length - 1) / 2) * 156, y = 98 + g * jy, o = S.own[i], c = o && C[S.players[o.p].c].color, buka = E.isOpen(S, i);
-      if (o) { n++; const u = 118 + o.lv * 11; tanah += wajik(x, y + 9, a, b, `${campur(c,78,'#000')}`) + wajik(x, y, a, b, `${campur(c,52,'#fff')}`); rumah += `<div class="rmh" style="${letak(x - u / 2, y - u * .86, u, u * 1.17)}">${Tema.iso(t.id)}</div>`; }
-      else tanah += wajik(x, y + 6, a, b, '#8ccf7d') + wajik(x, y, a, b, '#b4e3a4') + (buka ? wajik(x, y, a * .62, b * .62, 'none', 'stroke="#fff" stroke-width="5" stroke-dasharray="12 9"') : pohon(x - 24, y + 6, .8) + pohon(x + 22, y + 12, .95));
-    }));
-    return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="M0 0h${w}v${h}H0z" fill="#f1e6c8"/>${tanah}</svg>${rumah}${n ? '' : '<p class="tgw">Kota ini<br>menunggu<br>usahamu</p>'}`;
-  }
-
-  // Panggung Cerita: tempat pemain sekarang, langit mengikuti kabar kota dan musim
-  function panggung(k, w, h) {
+  function isi(k, w, h) {
     const { S, C, E, Art, Place, T, view, rp, fx, scene } = k, pos = view[S.turn], t = T[pos], o = S.own[pos], tutup = t.k === 'biz' && !E.isOpen(S, pos), c = o && C[S.players[o.p].c], ada = view.map((v, i) => [v, i]).filter(([v]) => v === pos).map(([, i]) => i).sort((a) => (a === S.turn ? -1 : 1)).slice(0, 3);
-    const ket = c ? `Milik ${c.name}<br>Mampir ${rp(E.revenue(S, pos))}` : tutup ? `Buka putaran ${S.lock[pos]}` : t.k === 'biz' ? `Dijual<br>${rp(t.price)}` : 'Tempat umum', tk = Math.min(330, h * .31), l = tk * .7;
-    return `<div class="pgg sky-${fx || 'biasa'}">${scene}</div><div class="gdt" style="${letak(w * .06, h * .27, w * .88, h * .4)}">${Place(tutup ? 'lahan' : t.id)}</div>${ada.map((i, j) => `<div class="org ${j ? '' : 'on'}" style="${letak(w / 2 - l / 2 + (j ? (j === 1 ? -1 : 1) * l * .8 : 0), h - tk - 26, l, tk)};z-index:${j ? 1 : 2}">${Art.full(S.players[i].c)}</div>`).join('')}<p class="jdt nm" style="--k:${c ? c.color : '#1d1d1f'}">${t.short}<small>${ket}</small></p>`;
+    const ket = c ? `Milik ${c.name} <br>Mampir ${rp(E.revenue(S, pos))}` : tutup ? `Buka putaran ${S.lock[pos]}` : t.k === 'biz' ? `Dijual <br>${rp(t.price)}` : 'Tempat umum', tk = Math.min(330, h * .31);
+    const susun = (kelas, x, y, w, h, g, tk, lebar) => { const l = tk * .7; // latar tetap penuh; pemerannya ada dua ukuran: seluruh papan terlihat (jauh) dan dekat petak yang didatangi (dekat)
+      return `<div class="pmr ${kelas}" style="${letak(x, y, w, h)}"><div class="gdt" style="${g}">${Place(tutup ? 'lahan' : t.id)}</div>${ada.map((i, j) => `<div class="org ${j ? '' : 'on'}" style="${letak(lebar - l / 2 + (j ? (j === 1 ? -1 : 1) * l * .8 : 0), h - tk - (kelas === 'jauh' ? 26 : 0), l, tk)};z-index:${j ? 1 : 2}">${Art.full(S.players[i].c)}</div>`).join('')}<p class="jdt nm" style="--k:${c ? c.color : '#1d1d1f'}">${t.short}<small>${ket}</small></p></div>`; };
+    const { kx, ky, sx, sy } = k.dekat, gw = Math.min(w - 12, sx * 2.35), gh = Math.min(h - 12, sy * 2.2), jepit = (v, b) => Math.max(6, Math.min(b, v));
+    return `<div class="pgg sky-${fx || 'biasa'}">${scene}</div>${susun('jauh', 0, 0, w, h, letak(w * .06, h * .27, w * .88, h * .4), tk, w / 2)}${susun('dekat', jepit(kx - gw / 2, w - gw - 6), jepit(ky - gh / 2, h - gh - 6), gw, gh, letak(0, gh * .04, gw * .66, gh * .66), gh * .62, gw * .8)}`;
   }
-
-  // Lingkar Musim: satu juring untuk tiap putaran. Musim yang belum tiba tetap rahasia, sama seperti aturannya.
-  const WM = { ramadan: ['#7a5bd0', 'Ramadan'], panen: ['#e0a100', 'Panen'], libur: ['#1c9bd1', 'Liburan'] };
-  const LB = { ramadan: '<path d="M14-44a46 46 0 1 0 30 66 38 38 0 0 1-30-66z" fill="#fff3b8"/><path d="M34-30l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#fff"/>', panen: '<g stroke="#fff" stroke-width="7" stroke-linecap="round" fill="#fff3b8"><path d="M0 48V-14M-26 48q-2-34-14-52M26 48q2-34 14-52"/><ellipse cy="-30" rx="11" ry="22" stroke="none"/><ellipse cx="-42" cy="-16" rx="10" ry="19" stroke="none"/><ellipse cx="42" cy="-16" rx="10" ry="19" stroke="none"/></g>', libur: '<circle cx="24" cy="-24" r="20" fill="#ffe27a"/><path d="M-46 30h92l-16 20h-60z" fill="#fff"/><path d="M-4 24v-70q34 26 40 62zM-12 24v-52q-24 22-28 46z" fill="#fff3b8"/>' };
-  function musim(k, w, h) {
-    const { S, E, T } = k, R = S.rounds, kini = E.musim(S), [warna, nama] = WM[kini], ke = (r) => Math.min(2, Math.floor((r - 1) * 3 / R)), cx = w / 2, kc = h < 900 ? .8 : 1, r1 = 214 * kc, r0 = 152 * kc, cy = 22 + r1, q = (r, g) => { const a = (r / R) * 6.28319 - 1.5708; return `${f1(cx + g * Math.cos(a))} ${f1(cy + g * Math.sin(a))}`; };
-    const juring = Array.from({ length: R }, (_, i) => { const r = i + 1, tiba = ke(r) <= ke(S.round), wr = tiba ? WM[S.musim[ke(r)]][0] : '#c3cad6', on = r === S.round; return `<path d="M${q(i + .07, r1)}A${r1} ${r1} 0 0 1 ${q(i + .93, r1)}L${q(i + .93, on ? r0 - 12 : r0)}A${r0} ${r0} 0 0 0 ${q(i + .07, on ? r0 - 14 : r0)}Z" fill="${wr}" opacity="${r < S.round ? .42 : 1}" ${on ? 'stroke="#1d1d1f" stroke-width="8" stroke-linejoin="round"' : ''}/>`; }).join('');
-    let ganti = 0; for (let r = S.round + 1; r <= R; r++) if (ke(r) !== ke(S.round)) { ganti = r - S.round; break; }
-    const baru = Object.keys(S.lock).filter((t) => S.lock[t] > S.round).sort((a, b) => S.lock[a] - S.lock[b])[0], bid = E.MUSIM[kini].s.map((s) => E.SECTORS[s]).filter((_, i) => i < 4);
-    const baris = [['Lebih ramai', bid.map(([n, c]) => `<i style="--k:${c}">${n.split(' ')[0]}</i>`).join('')], ['Ganti musim', ganti ? `${ganti} putaran lagi` : 'Musim terakhir'], ['Segera buka', baru ? `${T[baru].short}, putaran ${S.lock[baru]}` : 'Semua sudah buka']];
-    return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="M0 0h${w}v${h}H0z" fill="${campur(warna,20,'#fff')}"/><circle cx="${cx}" cy="${cy}" r="${f1(r1 + 12)}" fill="#fff"/>${juring}<circle cx="${cx}" cy="${cy}" r="${f1(126 * kc)}" fill="${warna}"/><g transform="translate(${cx} ${f1(cy - 34 * kc)}) scale(${kc})">${LB[kini]}</g></svg><p class="nms" style="top:${f1(cy + 26 * kc)}px;font-size:${44 * kc}px">${nama}</p><dl style="top:${f1(cy + r1 + 24)}px">${baris.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
-  }
-  const ISI = { kota, panggung, musim };
-  window.Tengah = { DAFTAR, isi: (id, k, w, h) => (ISI[id] || kota)(k, w, h), contoh: (id) => Tema.gambar('t-' + id) };
+  window.Tengah = { isi };
 })();

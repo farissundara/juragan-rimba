@@ -3,7 +3,7 @@
 (function () {
   const DAFTAR = [
     ['klasik', 'Papan Klasik', 'Bisa dibesarkan dan dikecilkan.'],
-    ['d3', 'Kampung 3D', 'Rumah adat, sawah, dan pohon toko. Papannya bisa didekati dan dijauhkan.'],
+    ['d3', 'Kampung 3D', 'Bangunan khas, sawah, dan pohon toko. Papannya bisa didekati dan dijauhkan.'],
     ['penuh', 'Papan Penuh', 'Semua petak langsung terlihat.'],
   ];
   const CW = 98, CH = 98, MAKS = 1.9; // lebar dan tinggi petak klasik
@@ -12,7 +12,7 @@
   const at = (i) => { const [c, r] = xy(i); return [(c + .5) * CW, (r + .5) * CH]; };
   const taruh = (i, dx = 0, dy = 0, lapis = 0) => { if (v === 'd3') return Tiga.gaya(i); const [x, y] = at(i); return `left:${f1(x + dx)}px;top:${f1(y + dy)}px;z-index:${lapis}`; };
   // letak bidak: beberapa pemain di petak yang sama berjajar
-  const bidak = (pos, k, m) => { const d = (k - (m - 1) / 2) * 22; return v === 'd3' ? Tiga.gaya(pos, 1) : taruh(pos, d, -9, 10 + k); };
+  const bidak = (pos, k, m) => { const d = m > 1 ? (k - (m - 1) / 2) * 22 : 20; return v === 'd3' ? Tiga.gaya(pos, 1) : taruh(pos, d, -9, 10 + k); };
   const ukur = () => { const e = document.getElementById('adegan'); return e ? [e.clientWidth, e.clientHeight] : [344, 390]; };
   const batas = () => [-16, -16, B.cols * CW + 16, B.rows * CH + 16];
   const ATAS = 66, dekat = (W) => (W > 560 ? 1.2 : .88);
@@ -30,18 +30,18 @@
   }
   const ubah = () => { if (v === 'd3') return 'none'; const q = pusat(); return `translate(${f1(q.W / 2)}px,${f1(q.cy)}px) scale(${q.s.toFixed(3)}) translate(${f1(-q.x)}px,${f1(-q.y)}px)`; };
   // gambar tanah di bawah petak
-  function tanah(jenis, k) {
+  function tanah(k) {
     if (v === 'd3') return '';
     const w = B.cols * CW, h = B.rows * CH;
-    const lw = w - 2 * CW - 8, lh = h - 2 * CH - 8;
-    return `<div class="alasmeja" style="width:${w + 28}px;height:${h + 28}px"></div><button class="lapang tg-${Tengah.DAFTAR.some(([x]) => x === jenis) ? jenis : 'kota'}" data-a="tengah" aria-label="Ganti isi tengah papan" style="left:${CW + 4}px;top:${CH + 4}px;width:${lw}px;height:${lh}px;--u:${f1(Math.max(1, h / 980))}">${Tengah.isi(jenis, k, lw, lh)}</button>`;
+    const lw = w - 2 * CW - 8, lh = h - 2 * CH - 8, [c, r] = xy(k.view[k.S.turn]);
+    return `<div class="alasmeja" style="width:${w + 28}px;height:${h + 28}px"></div><button class="lapang tg-panggung" data-a="info" data-v="${k.view[k.S.turn]}" aria-label="Lihat rincian ${k.T[k.view[k.S.turn]].name}" style="left:${CW + 4}px;top:${CH + 4}px;width:${lw}px;height:${lh}px;--u:${f1(Math.max(1, h / 980))}">${Tengah.isi({ ...k, dekat: { kx: c * CW - CW / 2 - 4, ky: r * CH - CH / 2 - 4, sx: CW, sy: CH } }, lw, lh)}</button>`;
   }
   const terap = () => { const d = document.getElementById('dunia'); if (v === 'd3') Tiga.tuju(); else if (d) d.style.transform = ubah(); const e = document.getElementById('adegan'); if (e) { const c = utuh() ? muat().cara : ''; e.classList.toggle('sisi', c === 'sisi'); e.classList.toggle('tumpuk', c === 'tumpuk'); } const a = document.querySelector('[data-a=zoom][data-v="0"]'), b = document.querySelector('[data-a=zoom][data-v="1"]'); if (a) a.disabled = z <= pas() * 1.01; if (b) b.disabled = z >= MAKS * .99; };
   const atur = (baru) => { z = Math.max(pas(), Math.min(MAKS, baru)); };
   // ---------- papan 3D: letak petak dan kamera dihitung di sini, gambarnya oleh dunia3.js (baru diunduh saat dipakai).
   // Tombol petak, nama, harga, dan penanda tetap tombol biasa di atas gambar, jadi semua fitur papan lain ikut berlaku.
   const Tiga = (() => {
-    const SX = 2, SZ = 2.6, F = 620, NEAR = .87, FAR = 1.12, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const SX = 2, SZ = 2.6, F = 620, NEAR = .95, FAR = 1.12, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
     const o = { data: null, gagal: null, url: 'dunia3.js' }; let kv = null, kam = null, jalan = 0, bdk = [], lompat = {}, memuat = false, lamaT = 0, wadah = null, catat = [], ukurK = '', nilaiPas = 1;
     const tik = (i) => { const [c, r] = xy(((i % n) + n) % n); return [(c - (B.cols - 1) / 2) * SX, (r - (B.rows - 1) / 2) * SZ]; };
     const skala = (W) => (W > 560 ? 62 : 42);
@@ -56,8 +56,8 @@
       return { W, H, s, p, cy: cn + (u.cy - cn) * t, x: jepit(px - geser[0] / s, -X * (1 - t) - .01, X * (1 - t) + .01), y: 0, z: jepit(pz - geser[1] / s / sn, -Z * (1 - t) - .01, Z * (1 - t) + .01), px, pz, sn };
     }
     const gaya = (i) => { if (!kam) return 'left:0;top:0'; const [x, zz] = tik(i), [a, b] = proy(kam, x, .2, zz); return `transform:translate(${f1(a)}px,${f1(b)}px)`; };
-    // letak bidak: di bagian depan petak, berjajar kalau bersama
-    const sasaran = () => { const { view, S } = o.data(); return view.map((pos, i) => { const L = view.map((w, k) => [w, k]).filter(([w]) => w === pos).map(([, k]) => k), k = L.indexOf(i), m = L.length, [x, q] = tik(pos), on = i === S.turn; return { x: x + (m > 1 ? (k - (m - 1) / 2) * Math.min(.52, 1.45 / m) : 0), z: q + .6 + (on ? .1 : 0) - (m > 2 && k % 2 ? .12 : 0), s: (on ? .56 : .46) * Math.max(1, Math.min(1.9, 26 / (kam ? kam.s : 42))), on, pos }; }); };
+    // letak bidak: di depan kanan petak supaya bangunannya tetap terlihat, berjajar kalau bersama
+    const sasaran = () => { const { view, S } = o.data(); return view.map((pos, i) => { const L = view.map((w, k) => [w, k]).filter(([w]) => w === pos).map(([, k]) => k), k = L.indexOf(i), m = L.length, [x, q] = tik(pos), on = i === S.turn; return { x: x + (m > 1 ? (k - (m - 1) / 2) * Math.min(.52, 1.45 / m) : .5), z: q + .6 + (on ? .1 : 0) - (m > 2 && k % 2 ? .12 : 0), s: (on ? .56 : .46) * Math.max(1, Math.min(1.9, 26 / (kam ? kam.s : 42))), on, pos }; }); };
     const label = () => { // letakkan tombol petak, penanda, dan titik bidak sesuai kamera
       const d = document.getElementById('dunia'); if (!d || !kam) return; const jauh = kam.s < 30; d.classList.toggle('jauh3', jauh); d.style.setProperty('--sk', (kam.s / 45).toFixed(3));
       for (const e of d.children) { const i = +e.dataset.v; if (e.classList.contains('pt') || e.classList.contains('tuju')) { const at3 = e.dataset.v != null ? i : +e.dataset.p, [x, q] = tik(at3), [a, b, m] = proy(kam, x, .2, q), luar = a < -90 || a > kam.W + 90 || b < -90 || b > kam.H + 110; e.style.visibility = luar ? 'hidden' : ''; if (!luar) { e.style.transform = `translate(${f1(a)}px,${f1(b)}px)`; e.style.setProperty('--m', (m / 45).toFixed(3)); e.style.zIndex = e.classList.contains('tuju') ? 900 : Math.round(b) + 200; } }

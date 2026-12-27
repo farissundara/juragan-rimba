@@ -27,9 +27,10 @@
     login: () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()),
     logout: () => { Net.stop(); return auth.signOut(); },
     ref: (p = '') => db.ref('rooms/' + Net.code + p),
-    async create(c) {
+    // awal: awalan kode untuk ruang berdua ('2' lalu huruf babaknya). Ruang biasa tidak pernah berawalan 2.
+    async create(c, awal = '') {
       for (let n = 0; n < 5; n++) {
-        const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), (x) => ABC[x % 32]).join('');
+        let code; do code = awal + Array.from(crypto.getRandomValues(new Uint8Array(6 - awal.length)), (x) => ABC[x % 32]).join(''); while (!awal && code[0] === '2');
         try { await db.ref('rooms/' + code).set({ host: Net.user, at: firebase.database.ServerValue.TIMESTAMP, state: 'lobby', seats: { s0: { u: Net.user, c } } }); return Net.watch(code); } catch (e) { if (n === 4) throw e; }
       }
     },
@@ -41,7 +42,7 @@
       const seats = r.seats || {};
       if (!Object.values(seats).some((s) => s.u === Net.user)) {
         if (r.state !== 'lobby') throw Error('Permainan di ruang ini sudah dimulai.');
-        const k = ['s1', 's2', 's3'].find((x) => !seats[x]); if (!k) throw Error('Ruang sudah penuh.');
+        const k = (code[0] === '2' ? ['s1'] : ['s1', 's2', 's3']).find((x) => !seats[x]); if (!k) throw Error('Ruang sudah penuh.');
         const used = Object.values(seats).map((s) => s.c);
         await db.ref(`rooms/${code}/seats/${k}`).set({ u: Net.user, c: used.includes(wish) ? ['arga', 'bimo', 'wira', 'raras', 'gora'].find((x) => !used.includes(x)) : wish });
       }

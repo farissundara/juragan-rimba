@@ -11,7 +11,7 @@
   const ganti = (d) => `<div class="halsw" role="group" aria-label="Pilihan halaman utama"><span>Halaman utama</span>${[1, 2, 3].map((n) => `<button data-a="hal" data-v="${n}" aria-pressed="${d.hal === n}">${n}</button>`).join('')}</div>`;
   const orang = (x, y, h, c, i = 0) => `<div class="org" style="left:${x - h * .35}px;top:${y - h}px;width:${h * .7}px;height:${h}px;z-index:${Math.round(y) + 1};animation-delay:${-i * .37}s">${Art.full(c)}</div>`;
   const lanjut = (d) => (d.game ? `<button class="lnj" data-a="resume">${ik('main')}<span><b>Lanjutkan permainan</b>Putaran ${d.game.round} dari ${d.game.rounds}</span></button>` : '');
-  const petual = (d) => (d.selesai >= d.babak ? 'Semua babak selesai' : `Babak ${d.selesai + 1}: ${d.nama}`);
+  const petual = (d) => (d.selesai >= d.babak ? 'Semua babak selesai' : `Sendiri atau berdua. Babak ${d.selesai + 1}: ${d.nama}`);
   const kred = (d, cls) => (d.tamat ? tb('kredit', `${ik('kredit')}<b>Kredit</b>`, cls) : '');
 
   window.Beranda = {
