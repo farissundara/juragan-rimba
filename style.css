@@ -457,3 +457,26 @@ a.btn{display:block;text-align:center;text-decoration:none}claude-share:not([hid
 .rg{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:10px 14px;border:0;border-radius:16px;background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--ink);text-align:left;font:inherit;cursor:pointer}.rg i{width:40px;height:40px;flex:none}.rg i svg{width:100%;height:100%}.rg span{flex:1;font-size:14px}.rg b{display:block;font-size:16px}.rg em{font-style:normal;font-weight:700;color:var(--red)}
 #putus{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;background:#1d1d1f;color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;white-space:nowrap}
 .soon .btn:not(.go){background:#f1f1f5;color:var(--ink)}.soon .bt .btn+.btn,.soon a.btn,.soon claude-share{margin-top:8px}.adegan .say span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* isi tengah papan klasik, lihat tengah.js */
+.pps.dua{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pps+h2{margin-top:20px}
+button.lapang{display:block;padding:0;overflow:hidden;font:inherit;color:#1d1d1f;cursor:pointer;background:#b9e3a9}.lapang>svg{position:absolute;inset:0;width:100%;height:100%}.lapang p{margin:0;position:absolute;left:0;right:0;text-align:center}
+.lapang>div{position:absolute}.lapang>div>svg{width:100%;height:100%;display:block}
+.tgw{top:50%;translate:0 -50%;font-size:calc(58px*var(--u));font-weight:800;line-height:1.15;letter-spacing:-.02em;color:#2f7a3f;text-shadow:0 0 14px #fff,0 0 14px #fff,0 0 6px #fff}
+.mnr{background:var(--k);border-radius:22px 22px 0 0;display:grid;justify-items:center;align-content:end;box-shadow:inset -14px 0 0 #0000001a}.mnr b{font-size:calc(46px*var(--u));color:#fff;font-weight:800;line-height:1;padding-bottom:12px;letter-spacing:-.03em}
+.mnr.tgk b{writing-mode:vertical-rl;rotate:180deg;font-size:calc(50px*var(--u));padding:20px 0 0}
+.jdt{top:26px;font-size:calc(42px*var(--u));font-weight:800;line-height:1.12;letter-spacing:-.02em}.org:not(.on){opacity:.96}
+.pgg .town{position:absolute;inset:0;width:100%;height:100%}.pgg{inset:0;background:#bfe8fb}.pgg.sky-hujan{background:#b4cbd8}.pgg.sky-gelap{background:#b9b6dd}.pgg .wx i{width:7px}.pgg .wx svg{height:60px}
+.jdt.nm{left:22px;right:22px;top:22px;background:#fffffff0;border-radius:26px;padding:16px 10px 18px;font-size:calc(52px*var(--u));color:color-mix(in srgb,var(--k) 80%,#000)}.nm small{display:block;font-size:calc(38px*var(--u));font-weight:600;color:#3a3a3e;letter-spacing:-.01em;line-height:1.2;margin-top:4px}
+.nms{font-size:44px;font-weight:800;color:#fff;line-height:1}
+.lapang dl{position:absolute;left:18px;right:18px;margin:0;display:grid;gap:calc(10px*var(--u))}.lapang dl div{background:#ffffffd9;border-radius:22px;padding:5px 8px 8px;text-align:center}.lapang dt{font-size:calc(28px*var(--u));color:#55555c;line-height:1.2}.lapang dd{margin:0;font-size:calc(35px*var(--u));font-weight:700;line-height:1.2;letter-spacing:-.02em}.lapang dd i{font-style:normal;color:color-mix(in srgb,var(--k) 82%,#000)}.lapang dd i+i::before{content:", ";color:#1d1d1f}
+/* seluruh papan terlihat: label dan tombol di luar papan */
+.adegan.sisi .say{top:8px;right:auto;max-width:calc(100% - 78px)}
+.adegan.sisi .bk,.adegan.sisi .now{left:5px!important;width:70px;max-width:none!important;padding:6px 2px;border-radius:12px;font-size:11px;line-height:1.2;text-align:center;white-space:normal!important;overflow-wrap:anywhere}.adegan.sisi .bk{top:66px}.adegan.sisi .bk b{display:block;font-size:12.5px;white-space:nowrap}.adegan.sisi .now{bottom:10px}
+.adegan.sisi .stop,.adegan.tumpuk .stop{display:none}.adegan.sisi .stp{left:7px;top:66px;width:70px;padding:6px 2px;text-align:center}.adegan.sisi:has(.stp) .bk{display:none}
+.adegan.sisi .bsr{flex-direction:column;right:18px;bottom:10px}.adegan.sisi .alat.kecil{right:17px;top:8px}
+.adegan.tumpuk .bk{top:60px}.adegan.tumpuk .stp{top:54px;padding:2px 10px}.adegan.tumpuk .now{bottom:16px}.adegan.tumpuk .bsr{bottom:8px}
+/* Selesai menyala saat tidak ada aksi lain yang bisa dipilih */
+.mid .fin.nyala{background:var(--red)!important;color:#fff!important;animation:nyala 1.3s ease-in-out infinite alternate}.mid .fin.nyala small{color:#ffffffe6!important}.mid .fin.nyala svg{color:#fff}
+@keyframes nyala{from{box-shadow:0 0 0 0 #0a7a4a00}to{box-shadow:0 0 0 5px #0a7a4a45,0 4px 16px #0a7a4a59}}
+@media(prefers-reduced-motion:reduce){.mid .fin.nyala{animation:none;box-shadow:0 0 0 4px #0a7a4a45}}
