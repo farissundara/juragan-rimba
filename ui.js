@@ -21,7 +21,8 @@
   const SILANG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   // tiap halaman punya pemandangan sendiri di atas judulnya
   const PEMANDANGAN = { local: 'pasar', bot: 'kota', online: 'pelabuhan', koleksi: 'kota', pekan: 'pasar', akad: 'pasar', tampilan: 'pelabuhan' };
-  const nav = (t, p) => `<div class="tpx"><button class="tutup" data-a="page" data-v="home" aria-label="Tutup dan kembali ke halaman utama">${SILANG}</button></div>${PEMANDANGAN[page] ? `<div class="ptt">${Tema.latar(PEMANDANGAN[page])}</div>` : ''}<header class="nav"><div><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</div></header>`;
+  // judul dan tombol X menempel di atas saat digulir, di atas pita polos supaya tidak menimpa tulisan
+  const nav = (t, p) => `<header class="tpx"><h1>${t}</h1><button class="tutup" data-a="page" data-v="home" aria-label="Tutup dan kembali ke halaman utama">${SILANG}</button></header>${PEMANDANGAN[page] ? `<div class="ptt">${Tema.latar(PEMANDANGAN[page])}</div>` : ''}${p ? `<p class="nvp">${p}</p>` : ''}`;
   // Halaman pilih karakter: kursi P1, P2, dst. di atas, lalu wajah, tombol pilih, dan keterangannya.
   let pk = null; // n: jumlah kursi, who: karakter tiap kursi, slot: kursi yang sedang memilih, look: karakter yang dilihat
   const freeC = () => ids.find((c) => !pk.who.includes(c)) || ids[0];
@@ -100,7 +101,7 @@
     akad: () => `<div class="start">${nav('Buku Akad', 'Akad artinya perjanjian. Kartu terbuka saat kamu memakainya di permainan.')}<div class="book">${Object.keys(AKAD).map((k) => { const a = AKAD[k], on = cfg.akad.includes(k); return `<section class="${on ? 'on' : ''}"><h2>${a.name}</h2><span>Istilah asli: ${a.asli}</span><p>${a.arti}</p>${on ? `<p><b>Di game:</b> ${a.game}</p><p><b>Syarat penting:</b> ${a.syarat}</p><h3>Dalil dan rujukan</h3>${dalil(a.dalil)}` : '<p><b>Belum terbuka</b></p>'}</section>`; }).join('')}</div><p class="note">Kalimat dalil di sini adalah makna ringkas, bukan terjemahan lengkap. Ketuk rujukannya untuk membaca sumbernya. Buku ini untuk belajar, bukan fatwa, dan isinya masih menunggu tinjauan ahli fikih muamalah.</p></div>`,
   };
   // Nomor versi dan pembaruan otomatis. Berkas versi.json dibaca tanpa simpanan browser; kalau lebih baru, halaman dimuat ulang sendiri.
-  const VERSI = '21', RILIS = document.querySelector('meta[name=rilis]')?.content || '';
+  const VERSI = '21.1', RILIS = document.querySelector('meta[name=rilis]')?.content || '';
   const tandaVersi = () => `<p class="versi">Versi ${VERSI}${RILIS ? ' · ' + RILIS : ''} <button data-a="galat">Laporkan masalah</button></p>`;
   Galat.di = () => (S ? 'main ' + S.phase + ' ' + cfg.papan : 'halaman ' + page);
   const galatTeks = () => `Juragan Rimba ${VERSI} ${RILIS}\nLayar ${innerWidth}x${innerHeight}\n${navigator.userAgent}\n` + (Galat.semua().map((g) => `${g.w} ${g.v} ${g.d}: ${g.m} (${g.s})`).join('\n') || 'Tidak ada galat tercatat.');
