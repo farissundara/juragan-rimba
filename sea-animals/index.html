@@ -1,0 +1,4075 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Duel Sea Animals RPG v2.4 — Ocean Bright Edition</title>
+<meta name="claude:search" content="Duel Sea Animals RPG is a turn-based battle game with 15 cartoon sea animals and a Megalodon final boss. Players pick a fighter and trade attacks, buffs and ultimate moves in a 15-stage Adventure mode, a two-player duel on one phone, or a match against the computer. Bright lagoon arena with chunky outlined cartoon characters, like a classic mobile monster-battle game.">
+<meta name="description" content="Duel giliran 15 hewan laut melawan boss Megalodon. Main sendiri atau berdua di satu HP.">
+<meta name="theme-color" content="#1596d6">
+<link rel="icon" type="image/png" href="ikon.png">
+<link rel="apple-touch-icon" href="ikon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Duel Sea Animals RPG">
+<meta property="og:description" content="Duel giliran 15 hewan laut melawan boss Megalodon. Main sendiri atau berdua di satu HP.">
+<meta property="og:url" content="https://farissundara.github.io/juragan-rimba/sea-animals/">
+<meta property="og:image" content="https://farissundara.github.io/juragan-rimba/sea-animals/pratinjau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  @font-face { font-family: "Fredoka"; font-weight: 500; font-display: swap; src: url("font/fredoka-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Fredoka"; font-weight: 600; font-display: swap; src: url("font/fredoka-latin-600-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Fredoka"; font-weight: 700; font-display: swap; src: url("font/fredoka-latin-700-normal.woff2") format("woff2"); }
+  :root {
+    --ink: #0b2545;
+    --ink-soft: #34506f;
+    --sun: #ffd23f;
+    --orange: #ff9f1c;
+    --coral: #ff6b6b;
+    --pink: #ff4d8d;
+    --purple: #9b5de5;
+    --mint: #06d6a0;
+    --blue: #3a86ff;
+    --aqua: #00c2e0;
+    --p1: #3a86ff;
+    --p2: #ff4d6d;
+    --gold: #ffd23f;
+    --text: #0b2545;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  button { font-family: inherit; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 0%, #6fe6ff 0%, #1596d6 55%, #0b5d99 100%);
+    color: var(--text);
+    font-family: "Fredoka", ui-rounded, "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    overflow: hidden;
+  }
+
+  #app {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0 auto;
+    background: linear-gradient(180deg, #a6f6ff 0%, #55dbf3 26%, #22b8e8 58%, #1192d6 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 40px rgba(0, 40, 80, 0.45);
+  }
+
+  /* ===== Animated sunny lagoon background ===== */
+  .ocean-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .ocean-bg::before {
+    content: '';
+    position: absolute;
+    top: -140px;
+    left: 50%;
+    width: 420px;
+    height: 300px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(255, 255, 225, 0.95), rgba(255, 240, 160, 0.45) 38%, transparent 70%);
+    animation: sunPulse 5s ease-in-out infinite alternate;
+  }
+  @keyframes sunPulse {
+    from { opacity: 0.8; transform: translateX(-50%) scale(0.96); }
+    to { opacity: 1; transform: translateX(-50%) scale(1.05); }
+  }
+  .ocean-bg::after {
+    content: '';
+    position: absolute;
+    inset: -40% -40% 0 -40%;
+    background-image:
+      radial-gradient(ellipse 34px 11px at 25% 35%, rgba(255,255,255,0.32), transparent 70%),
+      radial-gradient(ellipse 24px 9px at 72% 68%, rgba(255,255,255,0.26), transparent 70%),
+      radial-gradient(ellipse 28px 10px at 82% 18%, rgba(255,255,255,0.24), transparent 70%),
+      radial-gradient(ellipse 18px 7px at 45% 85%, rgba(255,255,255,0.22), transparent 70%);
+    background-size: 130px 96px;
+    animation: causticDrift 16s linear infinite;
+  }
+  @keyframes causticDrift {
+    from { transform: translate(0, 0); }
+    to { transform: translate(130px, 96px); }
+  }
+  .light-ray {
+    position: absolute;
+    top: -10%;
+    width: 80px;
+    height: 120%;
+    background: linear-gradient(180deg, rgba(255, 255, 230, 0.45), rgba(255, 255, 255, 0) 72%);
+    transform: rotate(14deg);
+    animation: swayRay 8s ease-in-out infinite alternate;
+  }
+  .light-ray:nth-child(1) { left: 8%; animation-delay: 0s; }
+  .light-ray:nth-child(2) { left: 44%; width: 120px; animation-delay: -3s; }
+  .light-ray:nth-child(3) { left: 78%; width: 70px; animation-delay: -5s; }
+  @keyframes swayRay {
+    from { transform: rotate(10deg) translateX(-10px); opacity: 0.55; }
+    to { transform: rotate(18deg) translateX(15px); opacity: 1; }
+  }
+
+  .bubble {
+    position: absolute;
+    bottom: -30px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffffff, rgba(255,255,255,0.4) 40%, rgba(190,245,255,0.15));
+    border: 1.5px solid rgba(255,255,255,0.75);
+    animation: riseBubble linear infinite;
+  }
+  @keyframes riseBubble {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    15% { opacity: 0.85; }
+    85% { opacity: 0.6; }
+    100% { transform: translateY(-105vh) translateX(18px); opacity: 0; }
+  }
+
+  .bg-fish {
+    position: absolute;
+    left: -60px;
+    animation: swimFish linear infinite;
+  }
+  .bg-fish.rev {
+    left: auto;
+    right: -60px;
+    animation-name: swimFishRev;
+  }
+  @keyframes swimFish {
+    0% { transform: translate(0, 0); }
+    50% { transform: translate(300px, -14px); }
+    100% { transform: translate(620px, 0); }
+  }
+  @keyframes swimFishRev {
+    0% { transform: translate(0, 0) scaleX(-1); }
+    50% { transform: translate(-300px, 12px) scaleX(-1); }
+    100% { transform: translate(-620px, 0) scaleX(-1); }
+  }
+
+  /* Screens */
+  .screen {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+  }
+  .screen.active { display: flex; }
+
+  /* Top Floating Controls */
+  .top-util {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 30;
+    display: flex;
+    gap: 6px;
+  }
+  .icon-btn {
+    background: #fff;
+    border: 3px solid var(--ink);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 2px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 3px 0 var(--ink);
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+
+  /* ================= HOME SCREEN ================= */
+  #screen-home {
+    padding: 18px 16px 14px;
+    justify-content: space-between;
+    overflow-y: auto;
+  }
+  .home-header {
+    text-align: center;
+    margin-top: 14px;
+  }
+  .version-pill {
+    display: inline-block;
+    background: linear-gradient(90deg, #ff4d8d, #ff9f1c);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 2.5px solid var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .game-title {
+    margin: 0;
+    font-size: 38px;
+    line-height: 1.02;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-shadow:
+      -3px -3px 0 var(--ink), 3px -3px 0 var(--ink), -3px 3px 0 var(--ink), 3px 3px 0 var(--ink),
+      0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink),
+      0 7px 0 var(--ink), 0 12px 16px rgba(0, 50, 90, 0.35);
+  }
+  .game-title .rpg { color: var(--sun); }
+  .game-subtitle {
+    display: inline-block;
+    margin: 14px 0 0;
+    font-size: 12.5px;
+    color: var(--ink);
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.88);
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 2px solid rgba(11, 37, 69, 0.18);
+  }
+
+  .home-showcase {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 8px 0 10px;
+    min-height: 128px;
+    position: relative;
+  }
+  .home-showcase::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 300px;
+    height: 44px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(255, 238, 175, 0.95), rgba(255, 214, 120, 0.45) 50%, transparent 72%);
+    z-index: 0;
+  }
+  .showcase-wrap { position: relative; z-index: 1; display: flex; }
+  .showcase-wrap.center { transform: scale(1.22); z-index: 2; filter: drop-shadow(0 0 14px rgba(255, 120, 60, 0.75)); }
+  .showcase-wrap.side { transform: scale(0.88); }
+  .showcase-wrap.side.flip { transform: scale(-0.88, 0.88); }
+  .showcase-item {
+    animation: floatIdle 3s ease-in-out infinite;
+    filter: drop-shadow(0 6px 0 rgba(11, 37, 69, 0.22));
+  }
+  .showcase-item.delay { animation-delay: -1s; }
+  .showcase-item.delay2 { animation-delay: -2s; }
+  @keyframes floatIdle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+  .showcase-item svg, .preview-svg svg, .char-thumb svg, .modal-winner-svg svg { width: 100%; height: 100%; }
+
+  .mode-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    margin-bottom: 10px;
+  }
+  .mode-card {
+    background: linear-gradient(135deg, #4cc9f0, #3a86ff);
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    padding: 12px 14px 13px;
+    text-align: left;
+    color: #fff;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.08s, box-shadow 0.08s;
+    box-shadow: 0 5px 0 var(--ink), 0 12px 18px rgba(0, 50, 90, 0.25);
+  }
+  .mode-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 46%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0));
+    pointer-events: none;
+  }
+  .mode-card:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink), 0 4px 8px rgba(0, 50, 90, 0.2); }
+  .mode-card.adventure { background: linear-gradient(135deg, #ffbe0b 0%, #fb5607 100%); }
+  .mode-card.pvp { background: linear-gradient(135deg, #4cc9f0 0%, #3a5cff 100%); }
+  .mode-card.cpu { background: linear-gradient(135deg, #ff5d8f 0%, #9b5de5 100%); }
+  .mode-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .mode-title {
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    text-shadow: 0 2px 0 rgba(11, 37, 69, 0.6);
+  }
+  .mode-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    white-space: nowrap;
+  }
+  .mode-desc {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    color: #fff;
+    line-height: 1.38;
+    font-weight: 500;
+    text-shadow: 0 1px 0 rgba(11, 37, 69, 0.45);
+    position: relative;
+    z-index: 1;
+  }
+  .mode-desc strong { color: #fff3b0; }
+
+  .diff-row {
+    display: flex;
+    gap: 7px;
+    margin-top: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .diff-btn {
+    flex: 1;
+    padding: 6px 4px;
+    border-radius: 12px;
+    border: 2.5px solid var(--ink);
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+  .diff-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .diff-btn.active {
+    background: var(--sun);
+    color: var(--ink);
+  }
+
+  .home-footer {
+    font-size: 11.5px;
+    color: var(--ink);
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 10px;
+    background: rgba(255, 255, 255, 0.82);
+    border-radius: 14px;
+    border: 2px solid rgba(11, 37, 69, 0.15);
+  }
+  .link-btn {
+    background: none;
+    border: none;
+    color: #e11d48;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  /* ================= SELECT SCREEN ================= */
+  #screen-select {
+    padding: 12px 12px 12px;
+    gap: 9px;
+  }
+  .select-header {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-right: 54px;
+  }
+  .back-btn {
+    background: #fff;
+    border: 3px solid var(--ink);
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 5px 11px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+  .back-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .select-title-wrap { flex: 1; min-width: 0; }
+  .select-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 2px 2px 0 var(--ink), 0 3px 0 var(--ink);
+  }
+  .select-sub {
+    display: inline-block;
+    margin: 4px 0 0;
+    font-size: 11.5px;
+    color: var(--ink);
+    font-weight: 600;
+    background: var(--sun);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 1px 9px;
+  }
+
+  .preview-panel {
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    padding: 9px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 94px;
+    box-shadow: 0 4px 0 var(--ink);
+  }
+  .preview-svg {
+    width: 86px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 60%, #dffbff, #8fe6f7 75%);
+    border: 2px solid rgba(11, 37, 69, 0.15);
+    border-radius: 14px;
+    flex-shrink: 0;
+    padding: 4px;
+  }
+  .preview-info { flex: 1; min-width: 0; }
+  .preview-name-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .preview-name { font-size: 16px; font-weight: 700; color: var(--ink); }
+  .preview-role {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--pink);
+    color: #fff;
+    border: 2px solid var(--ink);
+    white-space: nowrap;
+  }
+  .preview-stats {
+    display: flex;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 4px 0;
+    color: var(--ink);
+  }
+  .preview-skills {
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .roster-scroll { flex: 1; overflow-y: auto; padding: 2px 2px 6px; }
+  .roster-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+  }
+  .char-card {
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    padding: 6px 4px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 3px 0 var(--ink);
+    transition: transform 0.08s, background 0.15s, box-shadow 0.15s;
+  }
+  .char-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .char-thumb {
+    width: 76px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 60%, #e4fcff, #a6ecf9 78%);
+    border-radius: 12px;
+    padding: 2px;
+  }
+  .char-name {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--ink);
+    margin-top: 3px;
+  }
+  .char-mini { font-size: 10px; color: var(--ink-soft); font-weight: 600; }
+  .char-card.boss-card {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 8px 12px;
+    gap: 10px;
+    background: linear-gradient(135deg, #ffbe0b 0%, #fb5607 45%, #d62869 100%);
+  }
+  .char-card.selected-p1 {
+    border-color: var(--p1);
+    background: #e3eeff;
+    box-shadow: 0 3px 0 var(--p1), 0 0 0 4px rgba(58, 134, 255, 0.35);
+  }
+  .char-card.selected-p2 {
+    border-color: var(--p2);
+    background: #ffe5ec;
+    box-shadow: 0 3px 0 var(--p2), 0 0 0 4px rgba(255, 77, 109, 0.35);
+  }
+  .char-card.selected-p1.selected-p2 {
+    background: linear-gradient(135deg, #e3eeff 50%, #ffe5ec 50%);
+  }
+  .char-card.boss-card.selected-p1,
+  .char-card.boss-card.selected-p2 {
+    background: linear-gradient(135deg, #ffbe0b 0%, #fb5607 45%, #d62869 100%);
+  }
+  .char-card.locked { opacity: 0.72; filter: grayscale(0.45); }
+  .pick-tag {
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 6px;
+    border-radius: 999px;
+    color: #fff;
+    border: 2px solid var(--ink);
+    z-index: 2;
+  }
+  .pick-tag.p1 { background: var(--p1); }
+  .pick-tag.p2 { background: var(--p2); }
+
+  .select-actions { display: flex; gap: 9px; padding-top: 2px; }
+  .btn-secondary {
+    background: #fff;
+    border: 3px solid var(--ink);
+    color: var(--ink);
+    border-radius: 16px;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--ink);
+  }
+  .btn-primary {
+    flex: 1;
+    background: linear-gradient(180deg, #4cc9f0 0%, #3a86ff 100%);
+    border: 3px solid var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 11px 16px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--ink);
+    text-shadow: 0 2px 0 rgba(11, 37, 69, 0.5);
+  }
+  .btn-primary.gold {
+    background: linear-gradient(180deg, #ffe066 0%, #ffb703 100%);
+    color: var(--ink);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+  .btn-primary:active:not(:disabled), .btn-secondary:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--ink);
+  }
+  .btn-primary:disabled {
+    opacity: 0.55;
+    filter: grayscale(0.5);
+    cursor: not-allowed;
+  }
+
+  /* ================= BATTLE SCREEN ================= */
+  #screen-battle { padding: 0; justify-content: space-between; }
+
+  .sf-hud {
+    background: linear-gradient(180deg, rgba(255,255,255,0.97) 0%, rgba(226,249,255,0.95) 100%);
+    border-bottom: 3px solid var(--ink);
+    padding: 8px 8px 8px;
+    position: relative;
+    z-index: 10;
+    box-shadow: 0 4px 0 rgba(11, 37, 69, 0.18);
+  }
+  .stage-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    padding-right: 50px;
+  }
+  .stage-pill {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--blue);
+    border: 2px solid var(--ink);
+    color: #fff;
+  }
+  .stage-pill.boss {
+    background: linear-gradient(90deg, #ff4d4d, #ff9f1c);
+    animation: pulseBoss 1.2s ease-in-out infinite;
+  }
+  @keyframes pulseBoss {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 77, 77, 0.6); }
+    50% { box-shadow: 0 0 0 5px rgba(255, 210, 63, 0.55); }
+  }
+  .turn-counter {
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+
+  .hud-row {
+    display: grid;
+    grid-template-columns: 1fr 38px 1fr;
+    align-items: start;
+    gap: 5px;
+  }
+  .fighter-hud {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 5px 6px;
+    border-radius: 12px;
+    border: 2.5px solid transparent;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  .fighter-hud.left { background: #e3eeff; border-color: rgba(58, 134, 255, 0.45); }
+  .fighter-hud.right { background: #ffe5ec; border-color: rgba(255, 77, 109, 0.45); }
+  .fighter-hud.active-turn {
+    border-color: #ffb703;
+    background: #fff4c2;
+    box-shadow: 0 0 0 3px rgba(255, 183, 3, 0.35);
+  }
+  .hud-name-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+    gap: 4px;
+  }
+  .fighter-hud.right .hud-name-line { flex-direction: row-reverse; }
+  .hud-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .turn-pill {
+    font-size: 8.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--pink);
+    color: #fff;
+    display: none;
+    animation: blinkTurn 0.9s ease-in-out infinite;
+    white-space: nowrap;
+  }
+  .fighter-hud.active-turn .turn-pill { display: inline-block; }
+  @keyframes blinkTurn {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(0.94); }
+  }
+
+  .hp-bar-outer {
+    position: relative;
+    height: 17px;
+    background: #2b3a55;
+    border: 2.5px solid var(--ink);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .hp-trail {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: #fff3b0;
+    transition: width 0.65s ease-out;
+  }
+  .hp-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: linear-gradient(180deg, #8dffb0 0%, #2ee07a 45%, #16a34a 100%);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.35);
+    transition: width 0.28s ease-out, background 0.3s;
+  }
+  .fighter-hud.left .hp-trail, .fighter-hud.left .hp-fill { left: 0; }
+  .fighter-hud.right .hp-trail, .fighter-hud.right .hp-fill { right: 0; }
+  .hp-fill.med { background: linear-gradient(180deg, #fff27a 0%, #ffcc00 50%, #e0a000 100%); }
+  .hp-fill.low { background: linear-gradient(180deg, #ff9a9a 0%, #ff4d4d 50%, #d62828 100%); }
+  .hp-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink), 1px 1px 0 var(--ink);
+  }
+
+  .ulti-row { display: flex; align-items: center; gap: 4px; }
+  .fighter-hud.right .ulti-row { flex-direction: row-reverse; }
+  .ulti-outer {
+    flex: 1;
+    height: 9px;
+    background: #2b3a55;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+  .ulti-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, #9b5de5, #ff4d8d);
+    transition: width 0.3s ease;
+  }
+  .fighter-hud.left .ulti-fill { left: 0; }
+  .fighter-hud.right .ulti-fill { right: 0; }
+  .ulti-fill.ready {
+    background: linear-gradient(90deg, #ffd23f, #ff9f1c, #ff4d8d);
+    animation: ultiShine 0.8s ease-in-out infinite alternate;
+  }
+  @keyframes ultiShine { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+  .ulti-lbl {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #7c3aed;
+    min-width: 30px;
+    text-align: center;
+  }
+
+  .status-row { display: flex; flex-wrap: wrap; gap: 3px; min-height: 16px; }
+  .fighter-hud.right .status-row { justify-content: flex-end; }
+  .status-badge {
+    font-size: 9px;
+    font-weight: 600;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+  }
+
+  .vs-emblem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 10px;
+  }
+  .vs-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffd23f, #ff6b35);
+    border: 3px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 0 var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  /* ================= BATTLE ARENA ================= */
+  .arena {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 12px 14px 24px;
+    min-height: 200px;
+  }
+  .arena.shake { animation: arenaShake 0.38s cubic-bezier(.36,.07,.19,.97); }
+  .arena.big-shake { animation: arenaBigShake 0.55s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes arenaShake {
+    0%, 100% { transform: translate(0,0); }
+    20% { transform: translate(-6px, 3px); }
+    40% { transform: translate(6px, -3px); }
+    60% { transform: translate(-4px, -2px); }
+    80% { transform: translate(4px, 2px); }
+  }
+  @keyframes arenaBigShake {
+    0%, 100% { transform: translate(0,0); }
+    15% { transform: translate(-11px, 6px); }
+    30% { transform: translate(11px, -6px); }
+    45% { transform: translate(-9px, -5px); }
+    60% { transform: translate(9px, 5px); }
+    75% { transform: translate(-5px, 2px); }
+  }
+
+  /* Sandy sea floor */
+  .seafloor {
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    bottom: 0;
+    height: 62px;
+    background:
+      radial-gradient(circle, rgba(214, 150, 60, 0.45) 1.5px, transparent 2.2px) 0 0 / 16px 11px,
+      linear-gradient(180deg, #fff1bf 0%, #f8d27c 55%, #e7b252 100%);
+    border-top: 3px solid #d39a3a;
+    border-radius: 50% 50% 0 0 / 18px 18px 0 0;
+    z-index: 1;
+  }
+  .seaweed {
+    position: absolute;
+    bottom: 36px;
+    z-index: 0;
+    transform-origin: 50% 100%;
+    animation: weedSway 3.2s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  .seaweed.sw2 { animation-delay: -1.4s; animation-duration: 2.7s; }
+  .seaweed.sw3 { animation-delay: -0.6s; animation-duration: 3.6s; }
+  @keyframes weedSway {
+    from { transform: rotate(-7deg); }
+    to { transform: rotate(7deg); }
+  }
+  .coral-decor {
+    position: absolute;
+    bottom: 40px;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .floor-decor {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* Fighter Wrappers */
+  .fighter-slot {
+    position: relative;
+    z-index: 4;
+    width: 44%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    transition: transform 0.25s ease;
+  }
+  .fighter-sprite {
+    width: 132px;
+    height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    animation: idleBob 2.4s ease-in-out infinite;
+    filter: drop-shadow(0 0 3px rgba(255,255,255,0.9)) drop-shadow(0 8px 6px rgba(11, 50, 90, 0.35));
+    transition: filter 0.2s;
+  }
+  .fighter-slot.p2 .fighter-sprite { animation-delay: -1.2s; }
+  .fighter-sprite svg { width: 100%; height: 100%; overflow: visible; }
+  .fighter-slot.p1 .sprite-inner { width: 100%; height: 100%; transform: scaleX(1); }
+  .fighter-slot.p2 .sprite-inner { width: 100%; height: 100%; transform: scaleX(-1); }
+
+  /* GIANT BOSS */
+  .fighter-slot.giant-fighter { width: 54%; z-index: 5; }
+  .fighter-slot.giant-fighter .fighter-sprite {
+    width: 196px;
+    height: 158px;
+    margin-bottom: -4px;
+    filter: drop-shadow(0 0 14px rgba(255, 90, 40, 0.8)) drop-shadow(0 10px 8px rgba(11, 50, 90, 0.4));
+  }
+  .boss-aura {
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 120, 40, 0.45), rgba(255, 220, 60, 0.2) 55%, transparent 72%);
+    animation: auraPulse 1.8s ease-in-out infinite;
+    pointer-events: none;
+    z-index: -1;
+  }
+  @keyframes auraPulse {
+    0%, 100% { transform: scale(0.95); opacity: 0.75; }
+    50% { transform: scale(1.12); opacity: 1; }
+  }
+
+  /* Player rings on the sand */
+  .fighter-shadow {
+    width: 96px;
+    height: 18px;
+    border-radius: 50%;
+    margin-top: -8px;
+    background: radial-gradient(ellipse at center, rgba(120, 80, 20, 0.4), transparent 70%);
+    position: relative;
+  }
+  .fighter-shadow::after {
+    content: '';
+    position: absolute;
+    inset: 1px 4px;
+    border-radius: 50%;
+    border: 3px solid;
+    opacity: 0.85;
+  }
+  .fighter-slot.p1 .fighter-shadow::after { border-color: var(--p1); box-shadow: 0 0 10px rgba(58,134,255,0.8); }
+  .fighter-slot.p2 .fighter-shadow::after { border-color: var(--p2); box-shadow: 0 0 10px rgba(255,77,109,0.8); }
+  .fighter-slot.giant-fighter .fighter-shadow { width: 140px; height: 22px; }
+
+  @keyframes idleBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-7px); }
+  }
+
+  /* Claw animation inside Big Lobster SVG */
+  .claw-top { transform-origin: 132px 50px; animation: snapTop 1.7s ease-in-out infinite; }
+  .claw-bot { transform-origin: 132px 80px; animation: snapBot 1.7s ease-in-out infinite; }
+  @keyframes snapTop { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-11deg); } }
+  @keyframes snapBot { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(10deg); } }
+
+  /* Attack & Hit Animations */
+  .anim-dash-right { animation: dashRight 0.45s cubic-bezier(.22,.9,.35,1) !important; }
+  .anim-dash-left  { animation: dashLeft  0.45s cubic-bezier(.22,.9,.35,1) !important; }
+  @keyframes dashRight {
+    0% { transform: translateX(0) scale(1); }
+    35% { transform: translateX(-16px) scale(0.95); }
+    65% { transform: translateX(120px) scale(1.12) rotate(6deg); }
+    100% { transform: translateX(0) scale(1); }
+  }
+  @keyframes dashLeft {
+    0% { transform: translateX(0) scale(1); }
+    35% { transform: translateX(16px) scale(0.95); }
+    65% { transform: translateX(-120px) scale(1.12) rotate(-6deg); }
+    100% { transform: translateX(0) scale(1); }
+  }
+  .anim-smash-right { animation: smashRight 0.52s ease-in-out !important; }
+  .anim-smash-left  { animation: smashLeft  0.52s ease-in-out !important; }
+  @keyframes smashRight {
+    0% { transform: translate(0, 0) scale(1); }
+    35% { transform: translate(40px, -46px) scale(1.15) rotate(-12deg); }
+    65% { transform: translate(115px, 6px) scale(1.18) rotate(14deg); }
+    100% { transform: translate(0, 0) scale(1); }
+  }
+  @keyframes smashLeft {
+    0% { transform: translate(0, 0) scale(1); }
+    35% { transform: translate(-40px, -46px) scale(1.15) rotate(12deg); }
+    65% { transform: translate(-115px, 6px) scale(1.18) rotate(-14deg); }
+    100% { transform: translate(0, 0) scale(1); }
+  }
+  .anim-hit-left  { animation: hitLeft  0.42s ease !important; }
+  .anim-hit-right { animation: hitRight 0.42s ease !important; }
+  @keyframes hitLeft {
+    0% { transform: translateX(0); filter: brightness(2.5) saturate(2); }
+    30% { transform: translateX(-22px) rotate(-10deg); filter: drop-shadow(0 0 14px #ff4d4d) brightness(1.8); }
+    65% { transform: translateX(6px); }
+    100% { transform: translateX(0); }
+  }
+  @keyframes hitRight {
+    0% { transform: translateX(0); filter: brightness(2.5) saturate(2); }
+    30% { transform: translateX(22px) rotate(10deg); filter: drop-shadow(0 0 14px #ff4d4d) brightness(1.8); }
+    65% { transform: translateX(-6px); }
+    100% { transform: translateX(0); }
+  }
+  .anim-buff { animation: buffPop 0.55s ease !important; }
+  @keyframes buffPop {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15) translateY(-12px); filter: drop-shadow(0 0 18px #ffffff) drop-shadow(0 0 10px #4cc9f0) brightness(1.3); }
+  }
+  .anim-ko { animation: koFall 0.7s forwards ease-in !important; }
+  @keyframes koFall {
+    0% { transform: scale(1) rotate(0); opacity: 1; }
+    40% { transform: scale(1.1) rotate(18deg) translateY(-18px); opacity: 0.9; }
+    100% { transform: scale(0.4) rotate(75deg) translateY(40px); opacity: 0; }
+  }
+
+  /* FX Layer */
+  .fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
+  .float-num {
+    position: absolute;
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 2px 2px 0 var(--ink), 0 4px 0 var(--ink);
+    animation: floatUp 0.95s ease-out forwards;
+    white-space: nowrap;
+  }
+  .float-num.crit { color: var(--sun); font-size: 31px; }
+  .float-num.heal { color: #5dffa8; font-size: 23px; }
+  .float-num.status { color: #c6f6ff; font-size: 16px; }
+  @keyframes floatUp {
+    0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
+    20% { transform: translate(-50%, -18px) scale(1.2); opacity: 1; }
+    100% { transform: translate(-50%, -62px) scale(0.95); opacity: 0; }
+  }
+  .projectile {
+    position: absolute;
+    top: 48%;
+    font-size: 34px;
+    filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px rgba(76, 201, 240, 0.95));
+    z-index: 16;
+  }
+  .proj-p1 { left: 22%; animation: flyRight 0.42s ease-in forwards; }
+  .proj-p2 { right: 22%; animation: flyLeft 0.42s ease-in forwards; }
+  @keyframes flyRight {
+    0% { transform: translate(0, 0) scale(0.7); opacity: 1; }
+    100% { transform: translate(210px, -8px) scale(1.35); opacity: 0.9; }
+  }
+  @keyframes flyLeft {
+    0% { transform: translate(0, 0) scale(0.7); opacity: 1; }
+    100% { transform: translate(-210px, -8px) scale(1.35); opacity: 0.9; }
+  }
+  .shockwave {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 5px solid #fff3b0;
+    box-shadow: 0 0 16px #ff9f1c, inset 0 0 10px #fff;
+    transform: translate(-50%, -50%);
+    animation: expandRing 0.42s ease-out forwards;
+  }
+  @keyframes expandRing {
+    0% { width: 16px; height: 16px; opacity: 1; }
+    100% { width: 140px; height: 140px; opacity: 0; }
+  }
+  .slash-fx {
+    position: absolute;
+    width: 96px;
+    height: 96px;
+    transform: translate(-50%, -50%);
+    animation: slashPop 0.36s ease-out forwards;
+  }
+  @keyframes slashPop {
+    0% { transform: translate(-50%, -50%) scale(0.3) rotate(-25deg); opacity: 1; }
+    60% { transform: translate(-50%, -50%) scale(1.15) rotate(6deg); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1.35) rotate(12deg); opacity: 0; }
+  }
+  .mega-beam {
+    position: absolute;
+    top: 38%;
+    height: 56px;
+    border-radius: 30px;
+    background: linear-gradient(180deg, #fff 0%, #ffe066 25%, #ff4d4d 70%, #b5179e 100%);
+    border: 3px solid var(--ink);
+    box-shadow: 0 0 28px #ff4d4d, 0 0 50px #ffd23f;
+    animation: beamBlast 0.65s ease-out forwards;
+  }
+  .mega-beam.from-left { left: 26%; right: 8%; transform-origin: left center; }
+  .mega-beam.from-right { right: 26%; left: 8%; transform-origin: right center; }
+  @keyframes beamBlast {
+    0% { transform: scaleX(0) scaleY(0.3); opacity: 0.9; }
+    25% { transform: scaleX(1) scaleY(1.25); opacity: 1; }
+    75% { transform: scaleX(1) scaleY(1); opacity: 1; }
+    100% { transform: scaleX(1) scaleY(0.1); opacity: 0; }
+  }
+  .lego-brick {
+    position: absolute;
+    width: 16px;
+    height: 10px;
+    border-radius: 2px;
+    border: 1.5px solid var(--ink);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.45);
+    animation: brickBurst 0.85s cubic-bezier(.15,.85,.35,1) forwards;
+  }
+  @keyframes brickBurst {
+    0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
+  }
+
+  /* Cinematic Ultimate Banner */
+  .ulti-banner {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 236, 150, 0.6), rgba(11, 37, 69, 0.65) 78%);
+    z-index: 25;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    pointer-events: none;
+  }
+  .ulti-banner.show { display: flex; animation: bannerFade 0.95s ease forwards; }
+  .ulti-banner-strip {
+    width: 100%;
+    padding: 12px 10px 14px;
+    text-align: center;
+    background: linear-gradient(90deg, #9b5de5 0%, #ff4d8d 35%, #ff9f1c 68%, #ffd23f 100%);
+    border-top: 4px solid var(--ink);
+    border-bottom: 4px solid var(--ink);
+    box-shadow: 0 0 30px rgba(255, 210, 63, 0.9);
+    transform: skewY(-3deg);
+  }
+  .ulti-banner-title {
+    font-size: 25px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 1.5px;
+    text-shadow: -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 2px 2px 0 var(--ink), 0 4px 0 var(--ink);
+  }
+  .ulti-banner-sub {
+    display: inline-block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 1px 10px;
+    margin-top: 5px;
+  }
+  @keyframes bannerFade {
+    0% { opacity: 0; }
+    15% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* ================= RPG DIALOG & ACTION PANEL ================= */
+  .battle-bottom {
+    background: linear-gradient(180deg, #fff8e1 0%, #ffe6ae 100%);
+    border-top: 3px solid var(--ink);
+    padding: 9px 10px 12px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .rpg-dialog {
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 7px 12px;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+  }
+  .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .skill-btn {
+    background: linear-gradient(180deg, #ff8a5b 0%, #ef476f 100%);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 7px 9px 7px;
+    color: #fff;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 0 var(--ink);
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .skill-btn::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 42%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0));
+    pointer-events: none;
+  }
+  .skill-btn.t-atk { background: linear-gradient(180deg, #ff8a5b 0%, #ef476f 100%); }
+  .skill-btn.t-buff { background: linear-gradient(180deg, #5ab8ff 0%, #3a5cff 100%); }
+  .skill-btn.t-heal { background: linear-gradient(180deg, #3ee8a6 0%, #0c9f7a 100%); }
+  .skill-btn.ulti { background: linear-gradient(180deg, #b892ff 0%, #7b2ff7 100%); }
+  .skill-btn.ulti.ready {
+    background: linear-gradient(135deg, #ff4d8d 0%, #ff9f1c 60%, #ffd23f 100%);
+    box-shadow: 0 4px 0 var(--ink), 0 0 16px rgba(255, 210, 63, 0.9);
+    animation: ultiPulse 1.1s ease-in-out infinite;
+  }
+  @keyframes ultiPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+  .skill-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); animation: none; }
+  .skill-btn:disabled { opacity: 0.5; filter: saturate(0.45); cursor: not-allowed; }
+  .skill-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    text-shadow: 0 2px 0 rgba(11, 37, 69, 0.55);
+    position: relative;
+    z-index: 1;
+  }
+  .skill-pwr {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    text-shadow: none;
+    white-space: nowrap;
+  }
+  .skill-desc {
+    font-size: 10.5px;
+    color: #fff;
+    font-weight: 500;
+    line-height: 1.2;
+    text-shadow: 0 1px 0 rgba(11, 37, 69, 0.4);
+    position: relative;
+    z-index: 1;
+  }
+
+  .item-row { display: flex; gap: 8px; }
+  .pearl-btn {
+    flex: 1;
+    background: linear-gradient(180deg, #7cf3c9 0%, #10b981 100%);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 7px 10px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 4px 0 var(--ink);
+  }
+  .pearl-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+  .pearl-btn:disabled { opacity: 0.5; filter: saturate(0.4); cursor: not-allowed; }
+  .menu-mini-btn {
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 7px 12px;
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--ink);
+  }
+  .menu-mini-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+
+  /* ================= RESULT MODAL ================= */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(11, 37, 69, 0.5);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    z-index: 40;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    overflow: hidden;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 380px;
+    background: linear-gradient(180deg, #ffffff 0%, #e2f9ff 100%);
+    border: 3px solid var(--ink);
+    border-radius: 24px;
+    padding: 20px 16px 16px;
+    text-align: center;
+    box-shadow: 0 6px 0 var(--ink), 0 20px 40px rgba(0, 30, 60, 0.35);
+    animation: modalPop 0.35s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes modalPop {
+    from { transform: scale(0.75); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-badge {
+    display: inline-block;
+    background: var(--sun);
+    color: var(--ink);
+    border: 2.5px solid var(--ink);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 0 var(--ink);
+  }
+  .modal-title { margin: 0; font-size: 25px; font-weight: 700; color: var(--ink); }
+  .modal-winner-svg {
+    width: 150px;
+    height: 115px;
+    margin: 8px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    isolation: isolate;
+    animation: floatIdle 2.2s ease-in-out infinite;
+  }
+  .modal-winner-svg::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 190px;
+    height: 190px;
+    margin: -95px 0 0 -95px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg, rgba(255, 210, 63, 0.55) 0deg 12deg, rgba(255, 255, 255, 0) 12deg 24deg);
+    -webkit-mask-image: radial-gradient(circle, #000 35%, transparent 70%);
+    mask-image: radial-gradient(circle, #000 35%, transparent 70%);
+    animation: spin 10s linear infinite;
+    z-index: -1;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .modal-msg {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    font-weight: 500;
+    line-height: 1.45;
+    margin: 6px 0 14px;
+  }
+  .unlock-box {
+    background: linear-gradient(135deg, #fff3b0, #ffd6e7);
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    padding: 9px 10px;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .modal-btns { display: flex; flex-direction: column; gap: 9px; }
+
+  .confetti {
+    position: absolute;
+    top: -14px;
+    width: 8px;
+    height: 13px;
+    border-radius: 2px;
+    z-index: 2;
+    pointer-events: none;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+    100% { transform: translate(30px, 105vh) rotate(760deg); opacity: 0.9; }
+  }
+
+  @media (max-height: 700px) {
+    .fighter-sprite { width: 116px; height: 96px; }
+    .fighter-slot.giant-fighter .fighter-sprite { width: 170px; height: 138px; }
+    .skill-desc { display: none; }
+    .game-title { font-size: 32px; }
+  }
+
+  /* ===== Duel slots (P1 vs P2 picker) ===== */
+  .duel-slots {
+    display: grid;
+    grid-template-columns: 1fr 30px 1fr;
+    align-items: center;
+    gap: 6px;
+  }
+  .slot-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    padding: 6px 6px 7px;
+    border-radius: 18px;
+    border: 3px solid var(--ink);
+    color: var(--ink);
+    cursor: pointer;
+    min-height: 124px;
+    text-align: center;
+    box-shadow: 0 4px 0 var(--ink);
+    transition: transform 0.08s, box-shadow 0.15s, opacity 0.15s;
+  }
+  .slot-card.p1 { background: linear-gradient(180deg, #eef4ff 0%, #c9ddff 100%); }
+  .slot-card.p2 { background: linear-gradient(180deg, #fff0f4 0%, #ffc9d6 100%); }
+  .slot-card:not(.active):not(.fixed) { opacity: 0.82; }
+  .slot-card.active { animation: slotPulse 1.3s ease-in-out infinite; }
+  .slot-card.active.p1 { box-shadow: 0 4px 0 var(--ink), 0 0 0 4px var(--p1), 0 0 20px rgba(58, 134, 255, 0.85); }
+  .slot-card.active.p2 { box-shadow: 0 4px 0 var(--ink), 0 0 0 4px var(--p2), 0 0 20px rgba(255, 77, 109, 0.85); }
+  .slot-card.fixed { cursor: default; }
+  .slot-card:active:not(.fixed) { transform: translateY(3px); }
+  @keyframes slotPulse {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+  .slot-head {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .slot-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    padding: 0 8px;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+  }
+  .slot-card.p1 .slot-tag { background: var(--p1); }
+  .slot-card.p2 .slot-tag { background: var(--p2); }
+  .slot-state {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .slot-card.active .slot-state {
+    color: #fff;
+    background: var(--ink);
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+  .slot-art {
+    width: 92px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .slot-art svg { width: 100%; height: 100%; }
+  .slot-card.p2 .slot-art svg { transform: scaleX(-1); }
+  .slot-empty {
+    width: 52px;
+    height: 50px;
+    border-radius: 14px;
+    border: 3px dashed rgba(11, 37, 69, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 700;
+    color: rgba(11, 37, 69, 0.45);
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .slot-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .slot-stats { font-size: 10.5px; font-weight: 600; color: var(--ink-soft); }
+  .slot-vs {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffd23f, #ff6b35);
+    border: 3px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 1.5px 0 var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+  }
+  .info-strip {
+    background: rgba(255, 255, 255, 0.94);
+    border: 2px solid rgba(11, 37, 69, 0.2);
+    border-radius: 12px;
+    padding: 5px 10px;
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-weight: 500;
+    line-height: 1.32;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .info-strip b { color: var(--ink); }
+  .select-sub.p1 { background: var(--p1); color: #fff; }
+  .select-sub.p2 { background: var(--p2); color: #fff; }
+  .select-sub.ready { background: var(--mint); color: var(--ink); }
+  .pick-tag.p2 { left: auto; right: 4px; }
+  .roster-grid.picking-p1 .char-card:not(.locked):not(.selected-p1):not(.selected-p2) { border-color: #2f5fb3; }
+  .roster-grid.picking-p2 .char-card:not(.locked):not(.selected-p1):not(.selected-p2) { border-color: #b3324f; }
+  @media (max-height: 700px) {
+    .slot-card { min-height: 108px; }
+    .slot-art { height: 46px; }
+  }
+
+  /* ===== Status chips ===== */
+  .status-row { min-height: 17px; }
+  .status-badge {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    cursor: pointer;
+    line-height: 1.35;
+    white-space: nowrap;
+    font-family: inherit;
+    animation: chipIn 0.3s cubic-bezier(.2,1.6,.4,1);
+  }
+  .status-badge.buff { background: #d3f9e6; color: #065f46; }
+  .status-badge.debuff { background: #ffe0e6; color: #9f1239; }
+  @keyframes chipIn { from { transform: scale(0.4); } to { transform: scale(1); } }
+  .turn-counter.climax { color: #e11d48; animation: blinkTurn 0.9s ease-in-out infinite; }
+
+  /* ===== Status auras on fighters ===== */
+  .st-fx { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .st-fx > div { display: none; position: absolute; }
+  .st-fx.on-shield .fx-shield, .st-fx.on-reflect .fx-reflect, .st-fx.on-atkUp .fx-atk,
+  .st-fx.on-defDown .fx-def, .st-fx.on-blind .fx-blind, .st-fx.on-poison .fx-poison, .st-fx.on-stun .fx-stun { display: block; }
+  .fx-shield {
+    inset: -6px -4px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.95);
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.6), rgba(125,211,252,0.2) 40%, rgba(56,189,248,0.38) 78%);
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.95), inset 0 0 14px rgba(255, 255, 255, 0.7);
+    animation: shieldPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes shieldPulse { 50% { transform: scale(1.05); opacity: 0.8; } }
+  .fx-reflect {
+    inset: -13px -9px;
+    border-radius: 50%;
+    border: 3px dashed #ffd23f;
+    box-shadow: 0 0 12px rgba(255, 210, 63, 0.9);
+    animation: spin 2.2s linear infinite;
+  }
+  .fx-atk {
+    left: 6%; right: 6%; bottom: -8px; height: 60%;
+    background: radial-gradient(ellipse at 50% 100%, rgba(255, 80, 0, 0.75), rgba(255, 190, 0, 0.35) 45%, transparent 72%);
+    transform-origin: 50% 100%;
+    animation: flameFlicker 0.35s ease-in-out infinite alternate;
+  }
+  @keyframes flameFlicker { from { transform: scaleY(0.88); opacity: 0.75; } to { transform: scaleY(1.12); opacity: 1; } }
+  .fx-def {
+    left: -4px; top: 34%;
+    font-size: 10px; font-weight: 700; color: #fff;
+    background: #e11d48;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 0 6px;
+    animation: defBob 0.9s ease-in-out infinite;
+  }
+  @keyframes defBob { 50% { transform: translateY(4px); } }
+  .fx-blind { inset: 12% 14% 46% 14%; }
+  .fx-blind i { position: absolute; border-radius: 50%; background: rgba(15, 23, 42, 0.62); animation: inkWobble 1.6s ease-in-out infinite; }
+  .fx-blind i:nth-child(1) { left: 8%; top: 22%; width: 42%; height: 62%; }
+  .fx-blind i:nth-child(2) { left: 40%; top: 0; width: 46%; height: 70%; animation-delay: -0.5s; }
+  .fx-blind i:nth-child(3) { left: 26%; top: 38%; width: 50%; height: 58%; animation-delay: -1s; }
+  @keyframes inkWobble { 50% { transform: translate(3px, -2px) scale(1.08); } }
+  .fx-poison { inset: 0; }
+  .fx-poison i {
+    position: absolute; bottom: 18%;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #a3e635; border: 1.5px solid #365314;
+    animation: poisonRise 1.6s ease-in infinite;
+  }
+  .fx-poison i:nth-child(1) { left: 18%; }
+  .fx-poison i:nth-child(2) { left: 40%; animation-delay: -0.4s; }
+  .fx-poison i:nth-child(3) { left: 62%; animation-delay: -0.8s; }
+  .fx-poison i:nth-child(4) { left: 80%; animation-delay: -1.2s; }
+  @keyframes poisonRise {
+    0% { transform: translateY(0) scale(0.6); opacity: 0; }
+    20% { opacity: 1; }
+    100% { transform: translateY(-64px) scale(1.1); opacity: 0; }
+  }
+  .fighter-sprite.st-poison .sprite-inner { filter: drop-shadow(0 0 5px #84cc16) drop-shadow(0 0 2px #84cc16); }
+  .fx-stun { top: -12px; left: 50%; width: 0; height: 0; }
+  .fx-stun i { position: absolute; font-style: normal; font-size: 17px; animation: stunOrbit 1.1s linear infinite; }
+  .fx-stun i:nth-child(2) { animation-delay: -0.37s; }
+  .fx-stun i:nth-child(3) { animation-delay: -0.73s; }
+  @keyframes stunOrbit {
+    0% { transform: translate(-38px, 0) scale(0.85); }
+    25% { transform: translate(-9px, 9px) scale(1.2); }
+    50% { transform: translate(20px, 0) scale(0.85); }
+    75% { transform: translate(-9px, -9px) scale(0.6); }
+    100% { transform: translate(-38px, 0) scale(0.85); }
+  }
+  .fighter-sprite.st-evade .sprite-inner {
+    animation: evadeBlink 1.1s ease-in-out infinite;
+    filter: drop-shadow(-12px 0 0 rgba(255,255,255,0.6)) drop-shadow(12px 0 0 rgba(255,255,255,0.35));
+  }
+  @keyframes evadeBlink { 50% { opacity: 0.4; } }
+  .shield-flash {
+    position: absolute; top: 52%;
+    width: 120px; height: 120px; margin: -60px 0 0 -60px;
+    border-radius: 50%;
+    border: 5px solid #fff;
+    background: rgba(125, 211, 252, 0.35);
+    box-shadow: 0 0 24px #38bdf8;
+    animation: shieldHit 0.45s ease-out forwards;
+  }
+  @keyframes shieldHit { from { transform: scale(0.6); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+  .float-num.buffpop { color: #b9fbc0; font-size: 18px; }
+  .float-num.debuffpop { color: #ffc2d1; font-size: 17px; }
+  .float-num.poisonpop { color: #c5f36b; font-size: 20px; }
+  .arena.climax::after {
+    content: '';
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 6;
+    box-shadow: inset 0 0 46px rgba(255, 50, 80, 0.6);
+    animation: climaxPulse 1.3s ease-in-out infinite;
+  }
+  @keyframes climaxPulse { 50% { opacity: 0.45; } }
+
+  /* Cooldown on skill buttons */
+  .skill-btn.on-cd { filter: grayscale(0.85); opacity: 0.6; }
+  .skill-btn.on-cd .skill-pwr { background: #334155; color: #fff; }
+
+  /* Status guide */
+  #status-help { z-index: 45; }
+  .help-card { text-align: left; max-height: 88vh; max-height: 88dvh; overflow-y: auto; padding-top: 16px; }
+  .help-card .modal-badge { display: block; text-align: center; }
+  .help-list { margin: 6px 0 12px; }
+  .help-row {
+    display: flex; gap: 8px; align-items: flex-start;
+    font-size: 12px; color: var(--ink); line-height: 1.35; font-weight: 500;
+    padding: 6px 0;
+    border-bottom: 1px dashed rgba(11, 37, 69, 0.15);
+  }
+  .help-row .status-badge { flex-shrink: 0; cursor: default; font-size: 10px; min-width: 74px; text-align: center; animation: none; }
+  .help-ico { flex-shrink: 0; width: 74px; text-align: center; font-size: 15px; }
+  .help-sep { margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--ink); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* ===== Account / Google login ===== */
+  .account-box {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 12px;
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 0 4px 0 var(--ink);
+    min-height: 66px;
+  }
+  .account-box.signed { background: linear-gradient(135deg, #ffffff 0%, #dcfce7 100%); }
+  .acc-avatar {
+    width: 42px; height: 42px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 2.5px solid var(--ink);
+    object-fit: cover;
+    background: #bfe9ff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; font-weight: 700; color: var(--ink);
+  }
+  .acc-avatar.guest { background: #e2e8f0; }
+  .acc-info { flex: 1; min-width: 0; line-height: 1.25; }
+  .acc-name { font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acc-sub { font-size: 11px; font-weight: 600; color: #0f766e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .account-box:not(.signed) .acc-sub { color: var(--ink-soft); }
+  .acc-stats { font-size: 10.5px; font-weight: 500; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gsi-btn {
+    flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #fff;
+    border: 1.5px solid #747775;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13px; font-weight: 600; color: #1f1f1f;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(11, 37, 69, 0.35);
+  }
+  .gsi-btn:active { transform: translateY(2px); box-shadow: none; }
+  .notice-actions { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 12px; }
+  .notice-actions:empty { display: none; }
+  .notice-actions a, .notice-actions button { display: block; width: 100%; min-height: 48px; padding: 12px; border-radius: 14px; border: 3px solid var(--ink); background: #fff; color: var(--ink); font-family: inherit; font-weight: 700; font-size: 16px; line-height: 1.2; text-decoration: none; text-align: center; box-shadow: 0 4px 0 var(--ink); cursor: pointer; }
+  .notice-actions .primary { background: #2563eb; color: #fff; }
+  .acc-btn {
+    flex-shrink: 0;
+    background: #fff;
+    border: 2px solid rgba(11, 37, 69, 0.35);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 11.5px; font-weight: 700; color: var(--ink);
+    cursor: pointer;
+  }
+  #notice-modal { z-index: 46; }
+  .notice-title { font-size: 20px; margin-top: 2px; }
+  .home-showcase { min-height: 112px; }
+
+  /* Megalodon jaw chomp */
+  .chomp { transform-origin: 132px 66px; animation: chomp 1.6s ease-in-out infinite; }
+  @keyframes chomp { 0%, 100% { transform: scaleY(1); } 45% { transform: scaleY(0.72); } 55% { transform: scaleY(0.72); } }
+
+  /* ===== Turn marker above the active fighter ===== */
+  .turn-marker {
+    position: absolute; left: 50%; bottom: calc(100% - 4px); z-index: 6;
+    display: none; flex-direction: column; align-items: center;
+    transform: translateX(-50%); pointer-events: none;
+    animation: markerBob 0.9s ease-in-out infinite;
+  }
+  .fighter-slot.my-turn .turn-marker { display: flex; }
+  .tm-text {
+    font-size: clamp(11px, 3.2vw, 14px); font-weight: 700; white-space: nowrap; color: #fff;
+    padding: 3px 10px; border-radius: 999px; border: 3px solid var(--ink);
+    box-shadow: 0 3px 0 var(--ink); letter-spacing: 0.3px;
+  }
+  .tm-arrow { font-size: 18px; line-height: 0.9; margin-top: -1px; -webkit-text-stroke: 2px var(--ink); }
+  .fighter-slot.p1 .tm-text { background: var(--p1); }
+  .fighter-slot.p2 .tm-text { background: var(--p2); }
+  .fighter-slot.p1 .tm-arrow { color: var(--p1); }
+  .fighter-slot.p2 .tm-arrow { color: var(--p2); }
+  @keyframes markerBob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
+  .fighter-slot.my-turn .fighter-shadow::after { animation: ringPulse 1s ease-in-out infinite; }
+  @keyframes ringPulse { 50% { transform: scale(1.18); opacity: 1; } }
+
+  /* ===== Banner buttons ===== */
+  .stage-banner { gap: 6px; }
+  .turn-counter { margin-right: auto; }
+  .banner-btns { display: flex; gap: 6px; flex: none; }
+  .stage-pill, .turn-counter { white-space: nowrap; }
+  .hud-row { grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr); }
+  @media (max-width: 400px) {
+    .mp-txt { display: none; }
+    .fighter-hud.active-turn .turn-pill { display: none; }
+    .game-subtitle { font-size: 12px; }
+    .stage-pill { font-size: 10px; padding: 2px 8px; }
+    .stage-banner { padding-right: 44px; }
+    .hud-row { grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr); gap: 4px; }
+    .vs-circle { transform: scale(0.82); }
+    .hud-name-line { font-size: 10.5px; }
+  }
+  .mini-pill {
+    min-height: 32px; min-width: 36px; padding: 2px 10px; border-radius: 999px;
+    background: #fff; border: 2.5px solid var(--ink); color: var(--ink);
+    font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 0 var(--ink);
+  }
+  .mini-pill:active { transform: translateY(2px); box-shadow: none; }
+
+  /* ===== One control panel per player ===== */
+  .duel-panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .side-panel {
+    display: flex; flex-direction: column; gap: 6px; padding: 6px;
+    border-radius: 16px; border: 3px solid var(--ink); background: #fff;
+    transition: filter 0.2s, opacity 0.2s, box-shadow 0.2s;
+  }
+  .side-panel.p1 { background: #dbeafe; }
+  .side-panel.p2 { background: #ffe4e6; }
+  .side-panel.active.p1 { box-shadow: 0 0 0 3px var(--p1), 0 0 16px rgba(58,134,255,0.75); }
+  .side-panel.active.p2 { box-shadow: 0 0 0 3px var(--p2), 0 0 16px rgba(255,77,109,0.75); }
+  .side-panel.waiting { filter: grayscale(0.85) brightness(0.62); opacity: 0.8; }
+  .side-panel.waiting .skill-btn:disabled, .side-panel.waiting .pearl-btn:disabled { opacity: 1; filter: none; }
+  .panel-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .panel-tag {
+    flex: none; font-size: 11px; font-weight: 700; color: #fff; padding: 1px 8px;
+    border-radius: 999px; border: 2px solid var(--ink);
+  }
+  .side-panel.p1 .panel-tag { background: var(--p1); }
+  .side-panel.p2 .panel-tag { background: var(--p2); }
+  .panel-state { font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .side-panel.active .panel-state { animation: blinkTurn 0.9s ease-in-out infinite; }
+  .panel-skills { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+  .side-panel .skill-btn {
+    min-height: 52px; padding: 4px 4px 5px 5px; gap: 3px; border-radius: 12px; border-width: 2.5px;
+    box-shadow: 0 3px 0 var(--ink); justify-content: space-between; align-items: flex-start; font-family: inherit;
+  }
+  .skill-name {
+    position: relative; z-index: 1; font-size: clamp(10px, 2.75vw, 13px); font-weight: 700; line-height: 1.15;
+    text-shadow: 0 1.5px 0 rgba(11, 37, 69, 0.55); overflow-wrap: break-word; hyphens: auto;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .side-panel .skill-pwr { position: relative; z-index: 1; font-size: clamp(9px, 2.5vw, 10.5px); }
+  .side-panel .pearl-btn { flex: none; min-height: 36px; padding: 4px 6px; font-size: clamp(11px, 3vw, 13px); border-radius: 12px; border-width: 2.5px; box-shadow: 0 3px 0 var(--ink); font-family: inherit; }
+  .side-panel.waiting .skill-btn.ulti.ready { animation: none; }
+
+  /* ===== Fit any phone height ===== */
+  #screen-battle .arena { min-height: 150px; }
+  @media (max-height: 760px) {
+    .sf-hud { padding: 6px 8px; }
+    .stage-banner { margin-bottom: 4px; }
+    .battle-bottom { padding: 7px 8px 9px; gap: 7px; }
+    .rpg-dialog { min-height: 40px; font-size: 12.5px; padding: 5px 10px; }
+  }
+  @media (max-height: 640px) {
+    .fighter-sprite { width: 104px; height: 86px; }
+    .fighter-slot.giant-fighter .fighter-sprite { width: 150px; height: 122px; }
+    .side-panel .skill-btn { min-height: 46px; }
+    .side-panel .pearl-btn { min-height: 32px; }
+    .rpg-dialog { min-height: 36px; font-size: 12px; line-height: 1.25; }
+    .ulti-row { display: none; }
+    #screen-battle .arena { min-height: 130px; padding-bottom: 16px; }
+  }
+  @media (max-height: 560px) {
+    .fighter-sprite { width: 88px; height: 72px; }
+    .fighter-slot.giant-fighter .fighter-sprite { width: 124px; height: 100px; }
+    .side-panel .skill-btn { min-height: 42px; }
+  }
+  @media (max-width: 340px) {
+    .battle-bottom { padding-left: 6px; padding-right: 6px; }
+    .duel-panels { gap: 6px; }
+    .side-panel { padding: 4px; }
+    .stage-pill { font-size: 9px; }
+    .panel-skills { gap: 5px; }
+    .fighter-sprite { width: 100px; height: 84px; }
+    .mini-pill { padding: 2px 8px; }
+  }
+  /* Phone turned sideways: ask to rotate (game is built for portrait) */
+  .rotate-hint { display: none; }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .rotate-hint {
+      display: flex; position: fixed; inset: 0; z-index: 999; flex-direction: column; gap: 10px;
+      align-items: center; justify-content: center; text-align: center; padding: 24px;
+      background: linear-gradient(180deg, #22b8e8, #0b5d99); color: #fff; font-size: 18px; font-weight: 700;
+    }
+    .rotate-hint .rh-icon { font-size: 48px; animation: rhTurn 1.6s ease-in-out infinite; }
+    @keyframes rhTurn { 50% { transform: rotate(-90deg); } }
+  }
+
+  /* ===== Scroll fallback for short / wide-ratio phones ===== */
+  .screen { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  #screen-battle, #screen-select { overflow-y: auto; overflow-x: hidden; }
+  #screen-battle > .sf-hud, #screen-battle > .battle-bottom { flex-shrink: 0; }
+  #screen-battle > .arena { flex: 1 0 auto; min-height: 190px; }
+  #screen-select > * { flex-shrink: 0; }
+  #screen-select > .roster-scroll { flex: 1 0 auto; min-height: 230px; height: 0; }
+  .modal-card { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
+  @media (max-height: 640px) { #screen-battle > .arena { min-height: 165px; } #screen-select > .roster-scroll { min-height: 200px; } }
+  @media (max-height: 560px) { #screen-battle > .arena { min-height: 145px; } }
+  .scroll-hint {
+    position: absolute; left: 50%; bottom: 10px; z-index: 50; transform: translateX(-50%);
+    padding: 6px 14px; border-radius: 999px; border: 2.5px solid var(--ink); background: #fff; color: var(--ink);
+    font-size: 12px; font-weight: 700; box-shadow: 0 3px 0 var(--ink); pointer-events: none;
+    opacity: 0; transition: opacity 0.3s; animation: markerBob 1s ease-in-out infinite;
+  }
+  .scroll-hint.show { opacity: 1; }
+
+  /* Brighter character art everywhere */
+  .fighter-sprite svg, .char-card svg, .slot-card svg, .showcase-item svg { filter: saturate(1.15) brightness(1.06); }
+</style>
+</head>
+<body>
+<div class="rotate-hint"><div class="rh-icon">📱</div><div>Putar HP ke posisi tegak<br>untuk bermain</div></div>
+<div id="app">
+  <div class="scroll-hint" id="scroll-hint">⬇ Geser ke bawah</div>
+  <!-- Animated Ocean Background -->
+  <div class="ocean-bg" id="ocean-bg">
+    <div class="light-ray"></div>
+    <div class="light-ray"></div>
+    <div class="light-ray"></div>
+  </div>
+
+  <!-- Global Sound Button -->
+  <div class="top-util">
+    <button class="icon-btn" id="btn-sound" title="Suara">🔊</button>
+  </div>
+
+  <!-- ================= HOME SCREEN ================= -->
+  <section id="screen-home" class="screen active">
+    <div class="home-header">
+      <div class="version-pill">v2.4 • Ocean Bright Edition</div>
+      <h1 class="game-title">Duel Sea<br>Animals <span class="rpg">RPG</span></h1>
+      <p class="game-subtitle">15 Hewan Laut + 1 Boss • Turn-Based Battle</p>
+    </div>
+
+    <div class="account-box" id="account-box"></div>
+
+    <div class="home-showcase" id="home-showcase"></div>
+
+    <div class="mode-list">
+      <div class="mode-card adventure" id="btn-mode-adventure">
+        <div class="mode-card-top">
+          <div class="mode-title">🗺️ Mode Adventure</div>
+          <div class="mode-badge" id="home-adv-badge">0/15 Stage</div>
+        </div>
+        <p class="mode-desc">Kalahkan 15 hewan laut CPU lalu tantang Final Boss <strong>MEGALODON</strong> untuk membuka karakter rahasia!</p>
+      </div>
+
+      <div class="mode-card pvp" id="btn-mode-pvp">
+        <div class="mode-card-top">
+          <div class="mode-title">⚔️ 2 Pemain (1 HP)</div>
+          <div class="mode-badge">Lokal PvP</div>
+        </div>
+        <p class="mode-desc">Duel bergantian di satu layar HP atau browser. Pilih jagoanmu lalu adu strategi jurus!</p>
+      </div>
+
+      <div class="mode-card cpu" id="btn-mode-cpu">
+        <div class="mode-card-top">
+          <div class="mode-title">🤖 1 Pemain vs CPU</div>
+          <div class="mode-badge">Duel Bebas</div>
+        </div>
+        <p class="mode-desc">Latihan duel cepat melawan CPU dengan pilihan karakter bebas.</p>
+        <div class="diff-row" id="home-diff-row">
+          <button type="button" class="diff-btn" data-diff="easy">Mudah</button>
+          <button type="button" class="diff-btn active" data-diff="normal">Normal</button>
+          <button type="button" class="diff-btn" data-diff="hard">Sulit</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-footer">
+      <span id="boss-status-text">🔒 Megalodon: Terkunci</span>
+      <button type="button" class="link-btn" id="btn-reset-save">Reset Progres</button>
+    </div>
+  </section>
+
+  <!-- ================= CHARACTER SELECT SCREEN ================= -->
+  <section id="screen-select" class="screen">
+    <div class="select-header">
+      <button type="button" class="back-btn" id="btn-select-back">⬅️</button>
+      <div class="select-title-wrap">
+        <h2 class="select-title" id="select-title">Pilih Jagoanmu</h2>
+        <div class="select-sub" id="select-sub">Pemain 1 memilih...</div>
+      </div>
+    </div>
+
+    <div class="duel-slots">
+      <button type="button" class="slot-card p1 active" id="slot-pick-p1"></button>
+      <div class="slot-vs">VS</div>
+      <button type="button" class="slot-card p2" id="slot-pick-p2"></button>
+    </div>
+    <div class="info-strip" id="info-strip">-</div>
+
+    <div class="roster-scroll">
+      <div class="roster-grid" id="roster-grid"></div>
+    </div>
+
+    <div class="select-actions">
+      <button type="button" class="btn-secondary" id="btn-random">🎲 Acak</button>
+      <button type="button" class="btn-primary gold" id="btn-start-battle" disabled>Mulai Duel! ⚔️</button>
+    </div>
+  </section>
+
+  <!-- ================= BATTLE SCREEN ================= -->
+  <section id="screen-battle" class="screen">
+    <!-- Top Street Fighter / Tekken HUD -->
+    <div class="sf-hud">
+      <div class="stage-banner">
+        <span class="stage-pill" id="stage-pill">DUEL 2 PEMAIN</span>
+        <span class="turn-counter" id="turn-counter">Giliran 1</span>
+        <span class="banner-btns">
+          <button type="button" class="mini-pill" id="btn-status-help" title="Panduan status">❔</button>
+          <button type="button" class="mini-pill" id="btn-battle-menu">🏠<span class="mp-txt"> Menu</span></button>
+        </span>
+      </div>
+
+      <div class="hud-row">
+        <!-- P1 HUD (Left) -->
+        <div class="fighter-hud left" id="hud-p1">
+          <div class="hud-name-line">
+            <span class="hud-name" id="hud-p1-name">P1</span>
+            <span class="turn-pill">GILIRANMU!</span>
+          </div>
+          <div class="hp-bar-outer">
+            <div class="hp-trail" id="hud-p1-trail" style="width:100%"></div>
+            <div class="hp-fill" id="hud-p1-hp" style="width:100%"></div>
+            <div class="hp-text" id="hud-p1-hp-txt">100 / 100</div>
+          </div>
+          <div class="ulti-row">
+            <div class="ulti-outer"><div class="ulti-fill" id="hud-p1-ulti" style="width:0%"></div></div>
+            <span class="ulti-lbl" id="hud-p1-ulti-txt">0%</span>
+          </div>
+          <div class="status-row" id="hud-p1-status"></div>
+        </div>
+
+        <!-- Center VS -->
+        <div class="vs-emblem">
+          <div class="vs-circle">VS</div>
+        </div>
+
+        <!-- P2/CPU/BOSS HUD (Right Mirrored) -->
+        <div class="fighter-hud right" id="hud-p2">
+          <div class="hud-name-line">
+            <span class="hud-name" id="hud-p2-name">P2</span>
+            <span class="turn-pill">GILIRAN!</span>
+          </div>
+          <div class="hp-bar-outer">
+            <div class="hp-trail" id="hud-p2-trail" style="width:100%"></div>
+            <div class="hp-fill" id="hud-p2-hp" style="width:100%"></div>
+            <div class="hp-text" id="hud-p2-hp-txt">100 / 100</div>
+          </div>
+          <div class="ulti-row">
+            <div class="ulti-outer"><div class="ulti-fill" id="hud-p2-ulti" style="width:0%"></div></div>
+            <span class="ulti-lbl" id="hud-p2-ulti-txt">0%</span>
+          </div>
+          <div class="status-row" id="hud-p2-status"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Underwater Battle Arena -->
+    <div class="arena" id="arena">
+      <!-- Seaweed & Coral Decor -->
+      <svg class="seaweed" style="left:6px;width:26px;height:96px" viewBox="0 0 30 100"><path d="M15 100 C3 80 27 68 15 50 C3 33 27 20 15 3" stroke="#22c55e" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M15 100 C3 80 27 68 15 50 C3 33 27 20 15 3" stroke="#86efac" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/></svg>
+      <svg class="seaweed sw2" style="left:26px;width:22px;height:72px" viewBox="0 0 30 100"><path d="M15 100 C27 78 3 62 15 44 C27 28 5 16 15 4" stroke="#10b981" stroke-width="8" stroke-linecap="round" fill="none"/></svg>
+      <svg class="coral-decor" style="left:46px;width:58px;height:58px" viewBox="0 0 60 60">
+        <path d="M30 60 L30 34 M30 42 Q18 34 16 20 M30 38 Q42 30 44 14 M16 26 Q8 22 8 12 M44 22 Q52 18 52 8" stroke="#ff5d8f" stroke-width="7" stroke-linecap="round" fill="none"/>
+        <circle cx="8" cy="11" r="4" fill="#ff8fb1"/><circle cx="52" cy="8" r="4" fill="#ff8fb1"/><circle cx="44" cy="13" r="4" fill="#ff8fb1"/><circle cx="16" cy="19" r="4" fill="#ff8fb1"/>
+      </svg>
+      <svg class="coral-decor" style="right:8px;width:66px;height:66px" viewBox="0 0 60 60">
+        <path d="M30 60 L30 36 M30 44 Q16 38 12 22 M30 40 Q44 34 48 18 M30 36 Q30 22 30 10" stroke="#ff9f1c" stroke-width="7" stroke-linecap="round" fill="none"/>
+        <circle cx="12" cy="20" r="4.5" fill="#ffd23f"/><circle cx="48" cy="16" r="4.5" fill="#ffd23f"/><circle cx="30" cy="9" r="4.5" fill="#ffd23f"/>
+      </svg>
+      <svg class="seaweed sw3" style="right:66px;width:22px;height:80px" viewBox="0 0 30 100"><path d="M15 100 C3 80 27 66 15 48 C3 32 25 18 15 4" stroke="#16a34a" stroke-width="8" stroke-linecap="round" fill="none"/></svg>
+      <div class="seafloor"></div>
+      <svg class="floor-decor" style="left:38%;bottom:12px;width:30px;height:30px" viewBox="0 0 40 40">
+        <polygon points="20,2 24.7,13.5 37.1,14.4 27.6,22.5 30.6,34.6 20,28 9.4,34.6 12.4,22.5 2.9,14.4 15.3,13.5" fill="#ff7b39" stroke="#b6420f" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="20" cy="18" r="1.8" fill="#ffd6a5"/><circle cx="16" cy="23" r="1.4" fill="#ffd6a5"/><circle cx="24" cy="23" r="1.4" fill="#ffd6a5"/>
+      </svg>
+      <svg class="floor-decor" style="left:56%;bottom:8px;width:28px;height:22px" viewBox="0 0 40 30">
+        <path d="M4 26 Q20 -6 36 26 Z" fill="#ffb4c8" stroke="#d6467a" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M20 26 L20 6 M20 26 L11 9 M20 26 L29 9 M20 26 L6 18 M20 26 L34 18" stroke="#d6467a" stroke-width="1.6"/>
+      </svg>
+      <svg class="floor-decor" style="left:22%;bottom:6px;width:16px;height:12px" viewBox="0 0 20 14"><ellipse cx="10" cy="8" rx="9" ry="5.5" fill="#fff" stroke="#9ca3af" stroke-width="1.5"/></svg>
+
+      <!-- P1 Fighter -->
+      <div class="fighter-slot p1" id="slot-p1">
+        <div class="turn-marker" id="marker-p1"><span class="tm-text" id="marker-p1-text">GILIRAN</span><span class="tm-arrow">▼</span></div>
+        <div class="fighter-sprite" id="sprite-p1"></div>
+        <div class="fighter-shadow"></div>
+      </div>
+
+      <!-- P2 Fighter -->
+      <div class="fighter-slot p2" id="slot-p2">
+        <div class="turn-marker" id="marker-p2"><span class="tm-text" id="marker-p2-text">GILIRAN</span><span class="tm-arrow">▼</span></div>
+        <div class="fighter-sprite" id="sprite-p2"></div>
+        <div class="fighter-shadow"></div>
+      </div>
+
+      <!-- FX Layer -->
+      <div class="fx-layer" id="fx-layer"></div>
+
+      <!-- Ultimate Cinematic Banner -->
+      <div class="ulti-banner" id="ulti-banner">
+        <div class="ulti-banner-strip">
+          <div class="ulti-banner-title" id="ulti-banner-title">⚡ ULTIMATE! ⚡</div>
+          <div class="ulti-banner-sub" id="ulti-banner-sub">SERANGAN PAMUNGKAS</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom RPG Dialog & Menu -->
+    <div class="battle-bottom">
+      <div class="rpg-dialog" id="rpg-dialog">Pertarungan dimulai! Pilih jurusmu!</div>
+      <div class="duel-panels" id="duel-panels">
+        <div class="side-panel p1" id="panel-p1">
+          <div class="panel-head"><span class="panel-tag">P1</span><span class="panel-state" id="panel-p1-state">Giliranmu</span></div>
+          <div class="panel-skills" id="skills-p1"></div>
+          <button type="button" class="pearl-btn" id="pearl-p1" data-side="p1">🦪 +30 HP • 2</button>
+        </div>
+        <div class="side-panel p2" id="panel-p2">
+          <div class="panel-head"><span class="panel-tag">P2</span><span class="panel-state" id="panel-p2-state">Menunggu</span></div>
+          <div class="panel-skills" id="skills-p2"></div>
+          <button type="button" class="pearl-btn" id="pearl-p2" data-side="p2">🦪 +30 HP • 2</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= NOTICE ================= -->
+  <div class="modal-overlay" id="notice-modal">
+    <div class="modal-card">
+      <div class="modal-badge" id="notice-badge">INFO</div>
+      <h2 class="modal-title notice-title" id="notice-title"></h2>
+      <p class="modal-msg" id="notice-msg"></p>
+      <div class="notice-actions" id="notice-actions"></div>
+      <button type="button" class="btn-primary gold" id="btn-notice-ok">Oke</button>
+    </div>
+  </div>
+
+  <!-- ================= STATUS GUIDE ================= -->
+  <div class="modal-overlay" id="status-help">
+    <div class="modal-card help-card">
+      <div class="modal-badge">📖 PANDUAN STATUS & ATURAN</div>
+      <div class="help-list" id="help-list"></div>
+      <button type="button" class="btn-primary gold" id="btn-help-close">Mengerti! 👍</button>
+    </div>
+  </div>
+
+  <!-- ================= RESULT MODAL ================= -->
+  <div class="modal-overlay" id="result-modal">
+    <div class="modal-card">
+      <div class="modal-badge" id="modal-badge">KEMENANGAN!</div>
+      <h2 class="modal-title" id="modal-title">Pemenang!</h2>
+      <div class="modal-winner-svg" id="modal-winner-svg"></div>
+      <div class="unlock-box" id="modal-unlock-box" style="display:none"></div>
+      <p class="modal-msg" id="modal-msg"></p>
+      <div class="modal-btns" id="modal-btns"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ================= SAFE STORAGE =================
+  const SAVE_KEY = 'duel_sea_animals_v23_save';
+  const ADV_TOTAL = 15; // stages before the final boss
+  const defaultSave = () => ({ advStage: 0, bossUnlocked: false, stats: { wins: 0, losses: 0, pvp: 0 } });
+  const cleanInt = (v, max) => (Number.isInteger(v) && v >= 0 ? Math.min(v, max) : 0);
+  function normalizeSave(p) {
+    const d = defaultSave();
+    if (!p || typeof p !== 'object') return d;
+    d.advStage = cleanInt(p.advStage, ADV_TOTAL);
+    d.bossUnlocked = !!p.bossUnlocked;
+    const st = p.stats || {};
+    ['wins', 'losses', 'pvp'].forEach(k => { d.stats[k] = cleanInt(st[k], 1e7); });
+    if (p.settings && typeof p.settings === 'object') {
+      d.settings = {
+        sound: p.settings.sound !== false,
+        diff: ['easy', 'normal', 'hard'].includes(p.settings.diff) ? p.settings.diff : 'normal'
+      };
+    }
+    return d;
+  }
+  // Device + cloud progress are combined so nothing is ever lost: furthest stage, any unlock, highest counters.
+  function mergeSaves(a, b) {
+    const A = normalizeSave(a), B = normalizeSave(b);
+    return {
+      advStage: Math.max(A.advStage, B.advStage),
+      bossUnlocked: A.bossUnlocked || B.bossUnlocked,
+      stats: {
+        wins: Math.max(A.stats.wins, B.stats.wins),
+        losses: Math.max(A.stats.losses, B.stats.losses),
+        pvp: Math.max(A.stats.pvp, B.stats.pvp)
+      },
+      settings: B.settings || A.settings
+    };
+  }
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) return normalizeSave(JSON.parse(raw));
+    } catch (e) {}
+    return defaultSave();
+  }
+  function writeSave(data) {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  let saveData = loadSave();
+
+  // ================= SAFE WEB AUDIO SFX =================
+  let soundOn = true;
+  let audioCtx = null;
+  function getAudio() {
+    if (!soundOn) return null;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+  function playTone(freq, dur, type = 'triangle', vol = 0.12, endFreq = null) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      if (endFreq) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), ctx.currentTime + dur);
+      }
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur);
+    } catch (e) {}
+  }
+  const SFX = {
+    click: () => playTone(520, 0.06, 'sine', 0.08, 680),
+    hit: () => { playTone(160, 0.14, 'sawtooth', 0.15, 55); },
+    crit: () => { playTone(260, 0.12, 'square', 0.16, 70); setTimeout(() => playTone(540, 0.15, 'sawtooth', 0.12, 180), 60); },
+    buff: () => { playTone(380, 0.14, 'sine', 0.11, 760); },
+    heal: () => { playTone(440, 0.12, 'triangle', 0.12, 660); setTimeout(() => playTone(660, 0.16, 'triangle', 0.12, 880), 90); },
+    ulti: () => { playTone(140, 0.35, 'sawtooth', 0.18, 420); setTimeout(() => playTone(480, 0.4, 'square', 0.15, 90), 180); },
+    win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.16, 'triangle', 0.13), i * 110)); },
+    ko: () => { playTone(220, 0.35, 'sawtooth', 0.18, 45); }
+  };
+
+  // ================= CARTOON VECTOR CHARACTER ART =================
+  const OL = '#1e2a4a';
+  const f1 = (n) => +n.toFixed(1);
+  const ST = `stroke="${OL}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+  const ST2 = `stroke="${OL}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"`;
+  let _uid = 0;
+  const uid = (p) => `${p}${++_uid}`;
+  // Filled shape with a soft vertical gradient; `inner` (shading, rays, spots) is clipped inside the shape
+  const shape = (d, top, bot, inner = '') => {
+    const g = uid('g'), c = uid('c');
+    return `<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient><clipPath id="${c}"><path d="${d}"/></clipPath></defs>` +
+      `<path d="${d}" fill="url(#${g})"/><g clip-path="url(#${c})">${inner}</g><path d="${d}" fill="none" ${ST}/>`;
+  };
+  const rays = (bx, by, pts, op = 0.45) => pts.map(([x, y]) => `<path d="M${bx} ${by} L${x} ${y}" stroke="${OL}" stroke-width="1.3" opacity="${op}" stroke-linecap="round"/>`).join('');
+  const line = (d, w = 2.2, op = 1, c = OL) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
+  const limbC = (d, c, w = 8) => `<path d="${d}" stroke="${OL}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${c}" stroke-width="${w - 4}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const shine = (cx, cy, rx, ry, rot = -15) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} ${cy})" fill="#fff" opacity="0.45"/>`;
+  const eye = (x, y, r = 7, look = 0.2) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${ST2}/>` +
+    `<circle cx="${f1(x + r * look)}" cy="${f1(y + r * 0.06)}" r="${f1(r * 0.62)}" fill="#111827"/>` +
+    `<circle cx="${f1(x + r * look + r * 0.24)}" cy="${f1(y - r * 0.2)}" r="${f1(r * 0.24)}" fill="#fff"/>` +
+    `<circle cx="${f1(x + r * look - r * 0.2)}" cy="${f1(y + r * 0.28)}" r="${f1(r * 0.11)}" fill="#fff"/>`;
+  const brow = (d) => line(d, 3, 1);
+
+  const ART = {
+    tuna: () => `<svg viewBox="0 0 140 100">
+        ${shape('M30 50 C22 40 12 26 3 18 C9 32 11 43 12 50 C11 57 9 68 3 82 C12 74 22 60 30 50 Z', '#2563eb', '#1e3a8a', rays(26, 50, [[2, 16], [6, 30], [4, 44], [4, 56], [6, 70], [2, 84]]))}
+        ${shape('M58 32 C64 18 76 10 92 7 C88 15 88 24 92 33 Z', '#fde047', '#eab308', rays(70, 34, [[74, 10], [82, 8], [88, 12]]))}
+        ${shape('M68 66 C70 74 75 80 82 83 C82 77 80 72 80 67 Z', '#fde047', '#eab308')}
+        ${shape('M24 50 C40 34 76 26 106 31 C122 35 133 44 134 51 C131 58 120 65 104 68 C74 74 42 66 24 50 Z', '#1e40af', '#3b82f6',
+          `<path d="M20 58 C56 64 100 68 140 50 L140 100 L20 100 Z" fill="#e2e8f0"/>` +
+          line('M38 50 C68 46 100 46 126 49', 3.5, 0.9, '#facc15') + shine(86, 37, 20, 3.5) +
+          [44, 50, 56].map(x => `<circle cx="${x + 30}" cy="${58}" r="2" fill="#1e3a8a" opacity="0.25"/>`).join(''))}
+        ${[38, 45, 52].map(x => `<path d="M${x} ${44 - (x - 38) * 0.4} l3 -6 l3 6 Z" fill="#facc15" ${ST2}/>`).join('')}
+        ${line('M104 36 C99 44 99 56 104 64', 2.2, 0.55)}
+        ${shape('M80 55 C88 49 101 51 106 58 C97 61 88 62 80 55 Z', '#bfdbfe', '#60a5fa', rays(82, 55, [[100, 50], [104, 55], [102, 61]]))}
+        ${eye(115, 44, 7)}${brow('M108 35 C112 33 118 34 122 37')}
+        ${line('M125 55 C128 57 131 56 133 53', 2.2)}
+      </svg>`,
+    hermit: () => `<svg viewBox="0 0 140 100">
+        ${limbC('M74 72 C72 80 70 86 68 92', '#dc2626')}${limbC('M84 75 C84 82 84 88 84 94', '#dc2626')}${limbC('M94 72 C97 80 99 86 102 90', '#dc2626')}
+        ${shape('M8 64 C4 40 24 16 50 18 C74 20 86 40 80 58 C76 74 58 84 36 82 C20 81 10 74 8 64 Z', '#fdba74', '#c2410c',
+          line('M44 52 C44 44 54 42 58 48 C62 56 54 64 44 62 C32 60 28 46 36 36 C44 26 62 28 70 40 C76 50 74 64 66 72', 3, 0.8) + shine(34, 32, 12, 4, -30))}
+        ${shape('M66 58 C70 46 92 44 100 54 C104 64 98 74 84 76 C72 76 64 68 66 58 Z', '#f87171', '#b91c1c', shine(80, 52, 8, 3))}
+        ${limbC('M82 50 C81 42 80 36 79 30', '#dc2626', 7)}${limbC('M92 50 C94 42 95 38 97 32', '#dc2626', 7)}
+        ${eye(79, 26, 6.5)}${eye(97, 28, 6)}
+        ${line('M80 66 C84 68 88 68 92 66', 2.2)}
+        ${shape('M98 54 C106 42 126 42 132 52 L120 55 L132 61 C126 71 108 71 98 62 Z', '#f87171', '#b91c1c', shine(112, 48, 8, 2.5))}
+        ${shape('M96 66 C104 61 118 63 121 69 L112 71 L120 76 C112 82 100 80 96 72 Z', '#f87171', '#b91c1c')}
+      </svg>`,
+    flyingfish: () => `<svg viewBox="0 0 140 100">
+        ${shape('M26 52 C18 42 10 34 2 29 C8 40 10 48 10 54 C10 60 6 68 2 77 C12 72 20 64 26 56 Z', '#3b82f6', '#1e3a8a', rays(24, 53, [[2, 28], [4, 42], [4, 64], [2, 78]]))}
+        ${shape('M58 42 C62 34 70 30 78 30 C76 36 76 40 78 43 Z', '#60a5fa', '#2563eb')}
+        ${shape('M22 52 C38 40 80 36 108 42 C122 45 130 50 132 54 C128 60 116 64 100 64 C70 66 40 62 22 52 Z', '#1d4ed8', '#93c5fd',
+          `<path d="M20 57 C60 62 100 64 140 54 L140 100 L20 100 Z" fill="#e0f2fe"/>` + shine(80, 44, 18, 3))}
+        ${shape('M62 60 C60 72 52 84 40 92 C56 88 70 78 78 62 Z', '#bae6fd', '#38bdf8', rays(70, 61, [[44, 90], [52, 88], [62, 84], [70, 76]]))}
+        ${shape('M70 50 C74 30 92 12 120 7 C112 20 106 34 94 50 Z', '#bae6fd', '#38bdf8', rays(80, 50, [[94, 14], [104, 10], [114, 10], [112, 22], [104, 32]]))}
+        ${eye(112, 48, 6.5)}${brow('M105 40 C109 38 115 39 119 42')}
+        ${line('M124 56 C127 58 130 57 132 55', 2.2)}
+      </svg>`,
+    whale: () => `<svg viewBox="0 -4 170 116">
+        ${shape('M27 18 C20 8 10 3 0 5 C8 11 16 16 23 22 C30 14 40 6 52 1 C42 -1 32 8 27 18 Z', '#3d7fd9', '#1e40af')}
+        ${shape('M96 84 C94 92 92 99 85 105 C96 103 103 95 105 86 Z', '#e8f1fc', '#a9c6ee')}
+        ${shape('M166 50 C164 36 146 28 120 28 C98 28 80 30 64 34 C52 37 40 30 30 16 L22 20 C28 34 38 48 54 62 C72 78 100 90 128 88 C150 86 166 70 166 50 Z', '#4a8fe6', '#1e40af',
+          `<path d="M167 52 C150 58 128 60 108 58 C88 56 66 60 46 58 C40 64 40 84 44 112 L170 112 L170 52 Z" fill="#f8fafc"/>` + line('M162 56.0 C140 64 110 66.0 80 58', 1.5, 0.55, '#7aa7e6') + line('M162 59.4 C140 67 110 68.6 80 61', 1.5, 0.55, '#7aa7e6') + line('M162 62.8 C140 70 110 71.2 80 64', 1.5, 0.55, '#7aa7e6') + line('M162 66.2 C140 73 110 73.8 80 67', 1.5, 0.55, '#7aa7e6') + line('M162 69.6 C140 76 110 76.4 80 70', 1.5, 0.55, '#7aa7e6') + line('M162 73.0 C140 79 110 79.0 80 73', 1.5, 0.55, '#7aa7e6') + line('M162 76.4 C140 82 110 81.6 80 76', 1.5, 0.55, '#7aa7e6') + line('M162 79.8 C140 85 110 84.2 80 79', 1.5, 0.55, '#7aa7e6') +
+          [[112,36,4,2],[98,40,3,1.5],[124,34,3,1.6],[84,38,3.4,1.6],[70,42,2.6,1.4],[136,36,2.4,1.3],[90,48,2.6,1.3]].map(([x,y,rx,ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#bfdbfe" opacity="0.45"/>`).join('') +
+          shine(124, 34, 20, 3, -3))}
+        ${shape('M68 35 C72 29 76 27 81 27 C79 30 79 33 80 36 Z', '#3d7fd9', '#1e40af')}
+        ${line('M167 51 C150 56 128 58 108 56', 2.4)}
+        ${shape('M124 68 C132 82 124 98 104 110 C102 104 106 99 104 94 C108 88 107 82 112 76 C114 72 118 69 124 68 Z', '#3d7fd9', '#1e40af', line('M110 82 C116 78 120 76 124 74', 1.4, 0.4, '#dbeafe') + [[112,92],[116,86],[108,100]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#dbeafe" opacity="0.8"/>`).join(''))}
+        ${line('M132 46 C135 44 140 44 143 46', 1.6, 0.6)}
+        ${eye(138, 51, 5.2, 0.3)}
+      </svg>`,
+    lobster: () => `<svg viewBox="0 0 152 100">
+        ${line('M90 36 C102 22 116 14 134 12', 2.2)}${line('M86 36 C92 20 100 10 114 4', 2.2)}
+        ${limbC('M62 62 C60 70 58 76 56 84', '#ea580c', 6)}${limbC('M72 64 C72 72 72 78 72 86', '#ea580c', 6)}${limbC('M82 62 C84 70 86 76 88 82', '#ea580c', 6)}
+        ${shape('M12 48 C4 42 -2 44 -2 49 C-2 54 0 58 -2 63 C2 67 8 63 12 58 Z', '#fb923c', '#c2410c', rays(12, 53, [[-2, 44], [-2, 52], [-2, 62]]))}
+        ${[[15, 54, 7, 8], [24, 54, 8, 9.5], [35, 53, 9, 11], [46, 52, 10, 12]].map(([cx, cy, rx, ry]) => {
+          const d = `M${cx - rx} ${cy} C${cx - rx} ${cy - ry * 1.1} ${cx + rx} ${cy - ry * 1.1} ${cx + rx} ${cy} C${cx + rx} ${cy + ry * 1.1} ${cx - rx} ${cy + ry * 1.1} ${cx - rx} ${cy} Z`;
+          return shape(d, '#fb923c', '#c2410c', shine(cx, cy - ry * 0.5, rx * 0.5, 1.6, 0));
+        }).join('')}
+        ${shape('M52 46 C58 36 80 34 92 40 C100 44 102 54 96 60 C88 66 66 66 56 62 C50 58 48 52 52 46 Z', '#fdba74', '#ea580c', shine(72, 42, 12, 3))}
+        ${limbC('M92 46 C98 40 102 36 106 32', '#ea580c', 11)}${limbC('M92 56 C98 62 102 66 106 70', '#ea580c', 11)}
+        ${shape('M98 32 C98 10 126 -2 143 6 C150 10 151 17 146 21 L127 23 L146 29 C144 42 125 50 109 44 C102 41 98 37 98 32 Z', '#fb923c', '#c2410c', shine(120, 12, 10, 3, -10) + [[112,30],[120,34],[128,36]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#7c2d12" opacity="0.35"/>`).join(''))}
+        ${shape('M98 70 C100 58 124 50 141 57 C148 61 148 67 144 70 L125 72 L143 80 C139 92 119 96 107 88 C101 84 98 78 98 70 Z', '#fb923c', '#c2410c', shine(120, 60, 9, 2.6, 10))}
+        ${eye(90, 37, 5.5)}${brow('M84 30 C88 28 93 29 96 31')}
+      </svg>`,
+    walrus: () => `<svg viewBox="0 0 140 100">
+        ${shape('M20 88 C8 82 0 86 0 95 C8 98 16 96 24 92 Z', '#9a4a17', '#6b2f0c')}
+        ${shape('M12 94 C4 70 16 48 40 40 C52 36 62 34 70 32 C78 20 94 12 110 14 C128 16 139 32 137 50 C135 64 126 74 114 80 C106 86 98 92 86 95 L18 95 C14 95 12 95 12 94 Z', '#cf7a3c', '#7c3a12',
+          `<path d="M8 82 C40 88 80 90 140 74 L140 100 L8 100 Z" fill="#6b2f0c" opacity="0.4"/>` +
+          line('M66 38 C72 48 72 58 66 66', 2, 0.35) + line('M56 42 C62 52 62 62 56 70', 2, 0.3) + line('M46 48 C50 56 50 64 46 72', 2, 0.25) +
+          line('M36 58 L44 64 M40 54 L42 66', 1.8, 0.35, '#fde7d4') +
+          shine(84, 24, 16, 4, -20) + shine(42, 48, 10, 3, -30))}
+        ${shape('M78 66 C74 76 74 86 80 95 L102 95 C104 89 100 84 96 80 C102 74 104 66 98 60 C92 56 82 58 78 66 Z', '#d98547', '#8a4216',
+          shine(90, 66, 6, 3, -20) + line('M86 74 C90 78 94 78 98 76', 1.8, 0.45))}
+        ${line('M80 95 L82 90 M87 95 L88 90 M94 95 L94 90', 2, 0.7)}
+        ${eye(104, 32, 5, 0.3)}${eye(120, 32, 5, 0.3)}
+        ${brow('M97 24 L109 28')}${brow('M127 24 L115 28')}
+        ${shape('M112 38 C108 38 106 41 108 44 C110 46 114 46 116 44 C118 41 116 38 112 38 Z', '#1f2937', '#111827')}
+        <ellipse cx="104" cy="51" rx="11" ry="9" fill="#f5d0a9" ${ST2}/><ellipse cx="120" cy="51" rx="11" ry="9" fill="#f5d0a9" ${ST2}/>
+        ${[[98,50],[102,55],[106,50],[118,50],[122,55],[126,50],[100,46],[124,46]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.1" fill="${OL}"/>`).join('')}
+        ${shape('M100 57 C99 70 101 82 104 94 C107 84 108 70 107 57 Z', '#fffbeb', '#fde68a', line('M103 62 L103 84', 1.2, 0.3))}
+        ${shape('M117 57 C116 70 118 82 121 94 C124 84 125 70 124 57 Z', '#fffbeb', '#fde68a', line('M120 62 L120 84', 1.2, 0.3))}
+      </svg>`,
+    squid: () => `<svg viewBox="-16 -24 170 136">
+        ${limbC('M98 68 C86 92 58 100 28 98', '#ffd1d9', 5)}${limbC('M106 68 C124 92 140 100 150 104', '#ffd1d9', 5)}
+        <ellipse cx="28" cy="98" rx="7" ry="4.5" fill="#ff8fa3" ${ST2}/><ellipse cx="148" cy="103" rx="7" ry="4.5" fill="#ff8fa3" ${ST2}/>
+        ${limbC('M92 64 C80 78 66 82 56 76 C50 72 52 64 58 66', '#ffd1d9', 9)}${limbC('M96 66 C90 82 84 94 72 98 C64 100 60 94 64 90', '#ffd1d9', 9)}${limbC('M101 67 C101 82 101 94 95 102', '#ffd1d9', 9)}${limbC('M106 66 C112 82 120 92 130 94 C138 94 140 88 134 86', '#ffd1d9', 9)}${limbC('M110 64 C122 74 134 76 142 70 C148 64 144 58 138 60', '#ffd1d9', 9)}${limbC('M108 60 C120 56 132 46 134 36 C136 28 130 26 128 32', '#ffd1d9', 9)}
+        <circle cx="66" cy="80" r="1.6" fill="#fb7185"/><circle cx="76" cy="90" r="1.6" fill="#fb7185"/><circle cx="100" cy="86" r="1.6" fill="#fb7185"/><circle cx="118" cy="88" r="1.6" fill="#fb7185"/><circle cx="130" cy="72" r="1.6" fill="#fb7185"/><circle cx="126" cy="48" r="1.6" fill="#fb7185"/><circle cx="84" cy="72" r="1.6" fill="#fb7185"/><circle cx="60" cy="72" r="1.6" fill="#fb7185"/>
+        <g transform="rotate(32 92 56)">
+          ${shape('M24 50 C20 38 10 28 -6 25 C-2 34 0 42 2 50 C0 58 -2 66 -6 75 C10 72 20 62 24 50 Z', '#ffb3c1', '#ff6b81')}
+          ${shape('M8 50 C12 39 34 33 62 33 C75 33 84 40 86 50 C84 60 75 67 62 67 C34 67 12 61 8 50 Z', '#ff7a90', '#c0264b',
+            [[30,44],[42,40],[52,48],[38,56],[60,42],[50,58],[68,52],[24,50]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#9f1239" opacity="0.3"/>`).join('') + shine(48, 38, 22, 3.2, -2))}
+        </g>
+        ${shape('M76 48 C84 38 108 38 117 48 C121 58 113 71 100 72 C87 72 78 65 78 56 Z', '#ffc2cd', '#ff6b81', shine(96, 44, 9, 2.2, 0))}
+        ${eye(91, 56, 7.8, 0.4)}${eye(108, 55, 7.8, 0.4)}
+        ${brow('M82 45 L96 48')}${brow('M117 44 L103 47')}
+      </svg>`,
+    orca: () => `<svg viewBox="0 0 140 100">
+        ${shape('M28 57 C20 47 11 40 2 39 C6 47 9 53 11 58 C9 63 6 70 3 79 C12 77 20 68 28 61 Z', '#1e293b', '#020617')}
+        ${shape('M54 34 C55 23 56 12 57 1 C66 12 76 23 84 32 Z', '#1e293b', '#020617', shine(63, 16, 1.8, 7, 30))}
+        ${shape('M22 57 C30 40 56 30 88 30 C116 30 134 42 136 58 C137 72 121 81 96 81 C64 83 36 73 22 57 Z', '#1e293b', '#020617',
+          `<path d="M137 61 C128 72 110 78 90 78 C80 78 74 74 68 68 C60 62 48 60 36 57 C46 64 54 72 60 82 L60 100 L140 100 Z" fill="#f8fafc"/>` +
+          `<ellipse cx="104" cy="43" rx="11" ry="4.8" transform="rotate(-14 104 43)" fill="#f8fafc"/>` +
+          `<ellipse cx="68" cy="35" rx="15" ry="4.5" fill="#94a3b8" opacity="0.6"/>` + shine(96, 35, 14, 2.5))}
+        ${shape('M84 70 C77 80 78 93 89 97 C99 93 98 80 93 70 Z', '#1e293b', '#020617', shine(87, 80, 2, 6, 15))}
+        ${eye(116, 53, 4.6, 0.3)}
+        ${line('M136 61 C128 64 120 64 114 61', 2.2)}
+      </svg>`,
+    stingray: () => `<svg viewBox="0 0 152 112">
+        ${line('M42 57 C30 58 18 60 2 64', 3.2)}${line('M42 57 C30 58 18 60 2 64', 1.4, 1, '#7dd3fc')}
+        ${shape('M112 44 C96 34 80 20 64 4 C58 0 52 4 56 10 C62 26 64 38 58 48 Z', '#38a8f5', '#1d5fd6', line('M58 8 C64 24 64 36 60 46', 2, 0.35, '#ffffff') + shine(80, 24, 3, 9, -40))}
+        ${shape('M40 56 C52 44 84 40 110 42 C124 43 134 48 136 55 C134 62 124 68 110 70 C84 72 52 68 40 56 Z', '#4cc9ff', '#1f6fe0',
+          `<path d="M36 60 C70 66 110 68 140 58 L140 80 L36 80 Z" fill="#f0fbff"/>` +
+          `<path d="M104 45 C96 43 86 44 80 48 C88 50 98 50 106 50 Z" fill="#ffffff" opacity="0.95"/>` + shine(76, 47, 16, 2.6, -2))}
+        ${shape('M114 64 C100 80 74 98 42 108 C36 110 34 104 40 100 C58 88 70 76 74 66 Z', '#e6f9ff', '#8fdcf5', line('M112 66 C98 80 74 96 44 106', 2.4, 0.55, '#1f6fe0') + [[70,84],[80,80],[62,92]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#1f6fe0" opacity="0.35"/>`).join(''))}
+        ${shape('M127 46 C133 39 142 37 147 41 C145 48 138 50 131 50 Z', '#2f8ff0', '#1d4ed8')}
+        ${shape('M129 61 C135 65 142 68 147 64 C145 58 138 56 131 58 Z', '#bfeeff', '#6cc8f0')}
+        <path d="M134 50.5 C138.5 52.5 138.5 56 134 58" fill="none" stroke="${OL}" stroke-width="3.6" stroke-linecap="round"/>
+        ${eye(123, 50, 4.8, 0.4)}${brow('M117 44 L128 46')}
+      </svg>`,
+    dolphin: () => `<svg viewBox="0 0 140 100"><g transform="rotate(-14 70 50)">
+        ${shape('M26 56 C18 48 10 42 2 40 C6 48 8 54 9 58 C8 62 6 68 2 74 C10 70 18 64 26 60 Z', '#6b7280', '#374151')}
+        ${shape('M62 37 C64 29 63 22 60 17 C60 13 65 12 70 14 C80 19 86 27 88 36 Z', '#6b7280', '#374151', shine(68, 22, 2, 5, -40))}
+        ${shape('M22 56 C34 40 62 32 92 33 C104 32 116 34 120 44 C126 45 132 47 135 50 C137 53 135 56 131 56 C124 58 119 60 115 62 C106 70 92 73 78 73 C54 72 34 67 22 56 Z', '#a8b0bc', '#6b7280',
+          `<path d="M18 52 C50 38 90 32 122 44 L122 0 L0 0 Z" fill="#4b5563" opacity="0.5"/>` +
+          `<path d="M34 64 C64 72 100 72 140 56 L140 100 L34 100 Z" fill="#f8fafc"/>` +
+          line('M121 44 C122 47 122 49 121 51', 1.8, 0.5) + shine(90, 38, 16, 3))}
+        ${shape('M80 64 C76 74 78 82 86 86 C88 78 88 70 86 65 Z', '#6b7280', '#374151')}
+        ${eye(108, 47, 5.5)}
+        ${line('M133 55 C125 59 117 58 112 54', 2.3)}
+      </g></svg>`,
+    redcrab: () => `<svg viewBox="0 8 160 104">
+        ${limbC('M56 56 C40 42 24 44 16 58 C12 66 10 78 8 90', '#ff7a45', 8)}${limbC('M54 64 C38 56 26 62 20 74 C16 82 16 92 16 104', '#ff7a45', 8)}${limbC('M56 72 C44 70 36 78 32 88 C30 94 30 100 30 108', '#ff7a45', 8)}${limbC('M60 78 C52 82 48 90 46 98 L46 106', '#ff7a45', 8)}${limbC('M104 56 C120 42 136 44 144 58 C148 66 150 78 152 90', '#ff7a45', 8)}${limbC('M106 64 C122 56 134 62 140 74 C144 82 144 92 144 104', '#ff7a45', 8)}${limbC('M104 72 C116 70 124 78 128 88 C130 94 130 100 130 108', '#ff7a45', 8)}${limbC('M100 78 C108 82 112 90 114 98 L114 106', '#ff7a45', 8)}<path d="M42 46 L46 37 L50 46 Z" fill="#fdba74" ${ST2}/><path d="M52 36 L56 27 L60 36 Z" fill="#fdba74" ${ST2}/><path d="M64 31 L68 22 L72 31 Z" fill="#fdba74" ${ST2}/><path d="M76 29 L80 20 L84 29 Z" fill="#fdba74" ${ST2}/><path d="M88 31 L92 22 L96 31 Z" fill="#fdba74" ${ST2}/><path d="M100 36 L104 27 L108 36 Z" fill="#fdba74" ${ST2}/><path d="M110 46 L114 37 L118 46 Z" fill="#fdba74" ${ST2}/>
+        ${limbC('M62 76 C54 82 52 86 52 90', '#ff7a45', 11)}${limbC('M98 76 C106 82 108 86 108 90', '#ff7a45', 11)}
+        ${shape('M38 56 C36 36 58 24 80 24 C102 24 124 36 122 56 C120 70 104 80 80 80 C56 80 40 70 38 56 Z', '#ff8a5b', '#d9480f',
+          line('M66 36 C72 44 72 52 68 60', 2, 0.35) + line('M94 36 C88 44 88 52 92 60', 2, 0.35) + line('M70 48 C76 50 84 50 90 48', 2, 0.35) +
+          [[50,50,3],[58,42,2.4],[110,50,3],[102,42,2.4],[80,34,2.6],[62,62,2.2],[98,62,2.2],[46,60,2],[114,60,2]].map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffd8a8" opacity="0.75"/>`).join('') +
+          shine(66, 32, 14, 3.5, -12))}
+        ${shape("M30 90 C26 76 40 68 54 74 C62 78 66 88 62 96 L52 93 L60 102 C52 110 34 104 30 90 Z", '#ff8a5b', '#d9480f', `<ellipse cx="60" cy="99" rx="8" ry="7" fill="#1f2937"/>` + shine(40, 80, 6, 2.4, -30))}
+        ${shape("M130 90 C134 76 120 68 106 74 C98 78 94 88 98 96 L108 93 L100 102 C108 110 126 104 130 90 Z", '#ff8a5b', '#d9480f', `<ellipse cx="100" cy="99" rx="8" ry="7" fill="#1f2937"/>` + shine(120, 80, 6, 2.4, 30))}
+        ${limbC('M74 76 L72 66', '#ff7a45', 6)}${limbC('M86 76 L88 66', '#ff7a45', 6)}
+        ${eye(72, 62, 6.2, 0)}${eye(88, 62, 6.2, 0)}
+        ${brow('M64 53 L77 57')}${brow('M96 53 L83 57')}
+        <path d="M72 79 L88 79 L85 86 L75 86 Z" fill="#ffd8a8" ${ST2}/>${line('M76 80 L77 85 M80 80 L80 86 M84 80 L83 85', 1.2, 0.6)}
+      </svg>`,
+    hammerhead: () => `<svg viewBox="0 4 160 86">
+        ${shape('M30 48 C22 38 12 24 2 10 C8 28 14 40 18 48 C16 54 14 58 10 62 C18 60 26 56 32 52 Z', '#c9a074', '#7a5230')}
+        ${shape('M68 40 C72 28 78 18 90 11 C89 21 91 31 96 39 Z', '#c9a074', '#7a5230', shine(84, 22, 1.8, 6, 30))}
+        ${shape('M42 44 L48 37 L52 44 Z', '#c9a074', '#7a5230')}
+        ${shape('M26 50 C40 40 80 36 112 38 C124 39 134 40 140 42 C144 44 146 48 144 52 C138 58 124 60 112 60 C80 62 46 58 26 50 Z', '#d6ae82', '#7a5230',
+          `<path d="M30 54 C60 60 100 62 146 52 L146 90 L30 90 Z" fill="#f7ecdc"/>` +
+          [0,1,2,3,4].map(i => line(`M${112 + i * 3.5} 44 C${110 + i * 3.5} 48 ${110 + i * 3.5} 52 ${112 + i * 3.5} 56`, 1.6, 0.5)).join('') +
+          shine(84, 42, 22, 3))}
+        ${shape('M50 58 L56 64 L60 58 Z', '#c9a074', '#7a5230')}
+        ${shape('M98 58 C96 68 92 76 86 83 C96 81 104 73 108 60 Z', '#c9a074', '#7a5230', `<path d="M84 76 L96 70 L100 88 L80 88 Z" fill="#3b2a1a" opacity="0.6"/>`)}
+        ${shape('M134 39 C142 37 150 39 153 45 C155 53 155 61 151 67 C147 72 140 70 138 64 C136 58 134 52 134 46 Z', '#dcb88e', '#86603c', shine(146, 43, 4, 1.6, 10))}
+        ${line('M126 57 C130 59 134 59 137 57', 2.2)}
+        ${eye(147, 63, 4.8, 0.3)}${brow('M141 56 L152 58')}
+      </svg>`,
+    whiteshark: () => `<svg viewBox="0 0 140 100">
+        ${shape('M28 52 C20 40 12 26 4 14 C10 30 12 44 12 52 C12 58 10 68 6 80 C14 70 22 60 28 56 Z', '#7f97b2', '#3f5876')}
+        ${shape('M56 35 C59 22 64 11 73 3 C75 16 79 26 84 33 Z', '#7f97b2', '#3f5876', shine(69, 18, 1.8, 7, 25))}
+        ${shape('M22 54 C34 34 70 28 102 31 C120 33 133 42 139 51 C136 59 124 66 106 68 C76 74 40 68 22 54 Z', '#93aac4', '#3f5876',
+          `<path d="M26 60 L36 56 L44 61 L54 55 L66 61 L78 55 L92 61 L104 56 L118 59 L140 52 L140 100 L26 100 Z" fill="#ffffff"/>` +
+          [0,1,2,3,4].map(i => line(`M${92 + i * 4} 40 C${90 + i * 4} 46 ${90 + i * 4} 52 ${92 + i * 4} 58`, 1.7, 0.5)).join('') +
+          shine(76, 36, 22, 3.2))}
+        ${shape('M80 62 C76 76 68 86 58 93 C74 89 88 78 92 64 Z', '#7f97b2', '#3f5876')}
+        <path d="M110 58 C118 62 128 62 136 56 C130 66 118 68 110 62 Z" fill="#9f1239" ${ST2}/>
+        ${[112, 117, 122, 127, 132].map(x => `<path d="M${x} ${58 + (x - 110) * 0.05} l2.2 4.4 l2.2 -4.2 Z" fill="#fff" stroke="${OL}" stroke-width="1.1" stroke-linejoin="round"/>`).join('')}
+        ${[114, 119, 124, 129].map(x => `<path d="M${x} ${65.5 - (x - 112) * 0.1} l2.2 -4 l2.2 3.8 Z" fill="#fff" stroke="${OL}" stroke-width="1.1" stroke-linejoin="round"/>`).join('')}
+        <circle cx="117" cy="45" r="4.2" fill="#111827" ${ST2}/><circle cx="118.4" cy="43.6" r="1.4" fill="#fff"/>
+        ${brow('M109 38 L123 41')}
+      </svg>`,
+    marlin: () => `<svg viewBox="-8 0 158 112"><g transform="rotate(-18 76 55)">
+        ${shape('M26 52 C18 40 10 28 0 16 C6 32 12 44 14 52 C12 60 8 72 0 88 C10 76 18 64 26 56 Z', '#2f6fe8', '#173a8a')}
+        ${shape('M50 41 C56 30 68 20 84 14 C83 23 85 31 92 38 Z', '#4a7ff0', '#1e40af', rays(56, 41, [[60, 28], [68, 21], [76, 17], [84, 16]], 0.45))}
+        ${shape('M116 45 C130 44 142 43 152 42 C142 45 130 48 118 51 Z', '#1e3a8a', '#1e3a8a')}
+        ${shape('M116 50 L128 50.5 L118 53.5 Z', '#e2e8f0', '#94a3b8')}
+        ${shape('M22 54 C36 42 66 36 96 38 C108 39 116 42 120 45 C122 48 121 51 118 53 C110 58 100 61 90 62 C64 66 38 62 22 54 Z', '#3b82f6', '#1d4ed8',
+          `<path d="M24 56 C54 52 90 50 122 49 L122 100 L24 100 Z" fill="#f8fafc"/>` + line('M26 55 C54 51 90 49 120 48', 2.6, 0.9, '#fbbf24') +
+          line('M42 41 C41 45 41 48 42 51', 2.2, 0.75, '#bfdbfe') + line('M51 41 C50 45 50 48 51 51', 2.2, 0.75, '#bfdbfe') + line('M60 41 C59 45 59 48 60 51', 2.2, 0.75, '#bfdbfe') + line('M69 41 C68 45 68 48 69 51', 2.2, 0.75, '#bfdbfe') + line('M78 41 C77 45 77 48 78 51', 2.2, 0.75, '#bfdbfe') + line('M87 41 C86 45 86 48 87 51', 2.2, 0.75, '#bfdbfe') + line('M96 41 C95 45 95 48 96 51', 2.2, 0.75, '#bfdbfe') + shine(76, 41, 20, 2.6))}
+        ${shape('M88 56 C82 64 72 72 58 80 C74 78 86 70 95 58 Z', '#3b82f6', '#1e40af')}
+        ${eye(106, 46.5, 5.4, 0.35)}${brow('M99 40 L112 42')}
+        ${line('M110 53 C113 54 116 53 118 51', 1.8)}
+      </g></svg>`,
+    turtle: () => `<svg viewBox="0 0 150 104">
+        ${shape('M92 44 C96 26 108 12 128 4 C124 18 116 32 104 46 Z', '#5f86b5', '#2f4b6e', [[110,22],[116,16],[104,32],[120,12]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#e2ecf7"/>`).join(''))}
+        ${shape('M38 62 C28 66 16 72 4 72 C12 62 24 58 36 56 Z', '#6b8fbd', '#34506f')}
+        ${shape('M22 60 C30 44 56 30 86 30 C106 30 118 38 120 50 C120 62 106 70 84 70 C58 70 36 66 22 60 Z', '#7ea2cf', '#34506f',
+          line('M26 59 C48 46 80 38 116 44', 2.4, 0.5) + line('M28 61 C52 54 84 50 118 52', 2.4, 0.5) + line('M28 63 C54 62 84 62 114 60', 2.4, 0.45) +
+          `<circle cx="44" cy="56" r="1.7" fill="#eef4fb" opacity="0.9"/><circle cx="52" cy="48" r="1.7" fill="#eef4fb" opacity="0.9"/><circle cx="60" cy="44" r="1.7" fill="#eef4fb" opacity="0.9"/><circle cx="70" cy="40" r="1.7" fill="#eef4fb" opacity="0.9"/><circle cx="80" cy="38" r="1.7" fill="#eef4fb" opacity="0.9"/><circle cx="92" cy="40" r="1.7" fill="#eef4fb" opacity="0.9"/><circle cx="100" cy="44" r="1.7" fill="#eef4fb" opacity="0.9"/><circle cx="56" cy="60" r="1.7" fill="#eef4fb" opacity="0.9"/><circle cx="66" cy="56" r="1.7" fill="#eef4fb" opacity="0.9"/><circle cx="78" cy="52" r="1.7" fill="#eef4fb" opacity="0.9"/><circle cx="90" cy="54" r="1.7" fill="#eef4fb" opacity="0.9"/><circle cx="102" cy="56" r="1.7" fill="#eef4fb" opacity="0.9"/><circle cx="70" cy="64" r="1.7" fill="#eef4fb" opacity="0.9"/><circle cx="86" cy="64" r="1.7" fill="#eef4fb" opacity="0.9"/><circle cx="48" cy="62" r="1.7" fill="#eef4fb" opacity="0.9"/><circle cx="108" cy="50" r="1.7" fill="#eef4fb" opacity="0.9"/>` + shine(70, 36, 18, 3, -8))}
+        ${shape('M112 46 C118 37 133 37 139 46 C143 54 137 62 127 63 C118 63 112 57 112 51 Z', '#7ea2cf', '#3d5c82',
+          [[122,42],[130,40],[118,52],[134,56],[126,58]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.7" fill="#eef4fb"/>`).join('') + `<ellipse cx="126" cy="39" rx="3" ry="1.8" fill="#fbcfe8"/>`)}
+        ${line('M114 50 C116 54 116 58 114 60', 1.6, 0.4)}
+        ${eye(129, 49, 5, 0.35)}
+        ${line('M130 59 C134 59 137 57 139 54', 2)}
+        ${shape('M94 58 C106 70 106 88 90 101 C83 93 82 80 84 66 Z', '#6b8fbd', '#34506f', [[94,72],[98,80],[92,88],[96,92],[90,78]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#eef4fb"/>`).join('') + shine(96, 68, 1.8, 6, -20))}
+      </svg>`,
+    megalodon: () => `<svg viewBox="0 0 180 130">
+        ${shape('M32 64 C22 50 12 34 4 18 C16 26 28 40 36 54 Z', '#475569', '#1e293b')}
+        ${shape('M32 66 C22 76 14 90 6 104 C18 96 28 84 36 74 Z', '#475569', '#1e293b')}
+        ${shape('M82 32 C86 18 94 8 108 2 C106 14 108 24 112 32 Z', '#64748b', '#1e293b', line('M96 10 C98 18 100 24 104 30', 1.6, 0.6, '#cbd5e1'))}
+        ${shape('M18 66 C34 42 80 28 126 31 C150 33 168 46 174 60 C172 76 152 90 122 96 C82 102 40 90 18 66 Z', '#7b8ca6', '#2b3a52',
+          `<path d="M40 80 C80 92 130 92 178 70 L178 130 L40 130 Z" fill="#cbd5e1"/>` +
+          ['M104 44 C100 52 100 62 104 70', 'M110 44 C106 52 106 62 110 70', 'M116 44 C112 52 112 62 116 70'].map(d => line(d, 2, 0.6)).join('') +
+          line('M66 46 L76 54 M70 44 L72 56', 2, 0.55, '#e2e8f0') + shine(96, 36, 26, 4))}
+        ${shape('M96 84 C92 98 98 112 112 120 C114 108 114 96 110 86 Z', '#64748b', '#1e293b')}
+        <g class="chomp">
+          <path d="M128 66 C140 62 158 62 172 64 C166 78 152 86 134 86 C130 80 128 74 128 66 Z" fill="#7f1d1d" ${ST}/>
+          <path d="M132 85 C144 84 156 80 166 72" stroke="#be123c" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7"/>
+          ${[132, 138, 144, 150, 156, 162].map(x => `<path d="M${x} 65 L${x + 3} 73 L${x + 6} 64.5 Z" fill="#fff" ${ST2} stroke-width="1.4"/>`).join('')}
+          ${[136, 142, 148, 154, 160].map((x, i) => `<path d="M${x} ${85 - i * 2} L${x + 3} ${77 - i * 2} L${x + 6} ${84 - i * 2} Z" fill="#fff" ${ST2} stroke-width="1.4"/>`).join('')}
+        </g>
+        <circle cx="140" cy="50" r="8" fill="#fde047" opacity="0.35"/>
+        <circle cx="140" cy="50" r="6" fill="#fde047" ${ST2}/>
+        <ellipse cx="141" cy="50" rx="1.8" ry="4.6" fill="#111827"/>
+        <path d="M128 40 L150 46" stroke="${OL}" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>`
+  };
+
+  // ================= 13 SEA ANIMALS DATA =================
+  // Each SVG faces RIGHT by default
+  const ROSTER = [
+    {
+      id: 'tuna', name: 'Tuna', role: 'Striker', hp: 120, atk: 25,
+      colors: ['#0f2a5c', '#facc15', '#e2e8f0'],
+      skills: [
+        { name: 'Gigit Cepat', type: 'atk', power: 23, anim: 'dash', desc: 'Serangan cepat & stabil' },
+        { name: 'Bola Air', type: 'atk', power: 27, anim: 'proj', proj: '💧', desc: 'Tembakan arus air deras' },
+        { name: 'Fokus Sirip', type: 'buff', buff: 'atkUp', anim: 'buff', desc: '🔥 2 serangan berikutnya +30%' },
+        { name: 'Torpedo Dash!', type: 'ulti', power: 47, anim: 'dash', desc: 'ULTI: Tabrakan super cepat!' }
+      ],
+      svg: ART.tuna
+    },
+    {
+      id: 'hermit', name: 'Hermit Crab', role: 'Tank', hp: 133, atk: 21,
+      colors: ['#b91c1c', '#fde047', '#d6c7a1'],
+      skills: [
+        { name: 'Capit Maut', type: 'atk', power: 17, anim: 'smash', desc: 'Jepitan capit merah' },
+        { name: 'Semburan Pasir', type: 'atk', power: 12, status: 'blind', anim: 'proj', proj: '🌪️', desc: '🖤 Tinta: 2 serangan musuh rawan meleset' },
+        { name: 'Cangkang Baja', type: 'buff', buff: 'shield', anim: 'buff', desc: '🛡️ Tahan 2 serangan (-50%)' },
+        { name: 'Hantaman Kerucut!', type: 'ulti', power: 36, status: 'stun', anim: 'smash', desc: 'ULTI: Damage + 50% 💫 Stun' }
+      ],
+      svg: ART.hermit
+    },
+    {
+      id: 'flyingfish', name: 'Flying Fish', role: 'Lincah', hp: 114, atk: 24,
+      colors: ['#1d4ed8', '#93c5fd', '#e0f2fe'],
+      skills: [
+        { name: 'Sabetan Sayap', type: 'atk', power: 24, anim: 'dash', desc: 'Sabetan sirip tajam' },
+        { name: 'Angin Laut', type: 'atk', power: 26, anim: 'proj', proj: '💨', desc: 'Hembusan angin kencang' },
+        { name: 'Terbang Tinggi', type: 'buff', buff: 'evade', anim: 'buff', desc: '💨 Hindari 1 serangan berikutnya' },
+        { name: 'Sayap Badai!', type: 'ulti', power: 47, anim: 'proj', proj: '🌀', desc: 'ULTI: Pusaran badai laut!' }
+      ],
+      svg: ART.flyingfish
+    },
+    {
+      id: 'whale', name: 'Paus Biru', role: 'Tank', hp: 149, atk: 20,
+      colors: ['#5aa9f7', '#2563eb', '#f8fafc'],
+      skills: [
+        { name: 'Ekor Raksasa', type: 'atk', power: 20, anim: 'smash', desc: 'Hantaman ekor paus besar' },
+        { name: 'Semburan Air', type: 'atk', power: 22, anim: 'proj', proj: '🌊', desc: 'Semburan air dari kepala' },
+        { name: 'Pulih Samudra', type: 'heal', heal: 26, anim: 'buff', desc: 'Pulihkan +26 HP (jeda 1 giliran)' },
+        { name: 'Tsunami Paus!', type: 'ulti', power: 42, anim: 'proj', proj: '🌊', desc: 'ULTI: Gelombang raksasa!' }
+      ],
+      svg: ART.whale
+    },
+    {
+      id: 'lobster', name: 'Lobster', role: 'Petarung', hp: 118, atk: 26,
+      colors: ['#f97316', '#fb923c', '#facc15'],
+      skills: [
+        { name: 'Jepit Oranye', type: 'atk', power: 21, anim: 'smash', desc: 'Jepitan capit menyakitkan' },
+        { name: 'Pecah Zirah', type: 'atk', power: 17, status: 'defDown', anim: 'dash', desc: '💔 Musuh terima +25% (2 serangan)' },
+        { name: 'Semangat Membara', type: 'buff', buff: 'atkUp', anim: 'buff', desc: '🔥 2 serangan berikutnya +30%' },
+        { name: 'Capit Neraka!', type: 'ulti', power: 45, anim: 'smash', desc: 'ULTI: Jepitan api laut!' }
+      ],
+      svg: ART.lobster
+    },
+    {
+      id: 'walrus', name: 'Walrus', role: 'Stunner', hp: 124, atk: 23,
+      colors: ['#92400e', '#78350f', '#fef3c7'],
+      skills: [
+        { name: 'Tusuk Gading', type: 'atk', power: 20, anim: 'dash', desc: 'Tusukan gading putih' },
+        { name: 'Guncang Es', type: 'atk', power: 15, status: 'stun', anim: 'smash', desc: '30% 💫 Stun musuh' },
+        { name: 'Lemak Tebal', type: 'buff', buff: 'shield', anim: 'buff', desc: '🛡️ Tahan 2 serangan (-50%)' },
+        { name: 'Tubrukan Gading!', type: 'ulti', power: 43, anim: 'smash', desc: 'ULTI: Hantaman berat!' }
+      ],
+      svg: ART.walrus
+    },
+    {
+      id: 'squid', name: 'Cumi Raksasa', role: 'Taktis', hp: 118, atk: 24,
+      colors: ['#ff7a90', '#c0264b', '#ffd1d9'],
+      skills: [
+        { name: 'Cambuk Tentakel', type: 'atk', power: 22, anim: 'dash', desc: 'Pukulan tentakel lentur' },
+        { name: 'Semburan Tinta', type: 'atk', power: 18, status: 'blind', anim: 'proj', proj: '🖤', desc: '🖤 Tinta: 2 serangan musuh rawan meleset' },
+        { name: 'Gesit Licin', type: 'buff', buff: 'evade', anim: 'buff', desc: '💨 Hindari 1 serangan berikutnya' },
+        { name: 'Kraken Hitam!', type: 'ulti', power: 44, status: 'blind', anim: 'proj', proj: '🦑', desc: 'ULTI: Badai tinta + 🖤 Tinta' }
+      ],
+      svg: ART.squid
+    },
+    {
+      id: 'orca', name: 'Paus Orca', role: 'Predator', hp: 117, atk: 27,
+      colors: ['#0f172a', '#ffffff', '#334155'],
+      skills: [
+        { name: 'Gigitan Orca', type: 'atk', power: 22, anim: 'dash', desc: 'Gigitan predator tajam' },
+        { name: 'Hantam Gelombang', type: 'atk', power: 24, anim: 'smash', desc: 'Serangan berat bertenaga' },
+        { name: 'Insting Pemburu', type: 'buff', buff: 'atkUp', anim: 'buff', desc: '🔥 2 serangan berikutnya +30%' },
+        { name: 'Mega Crunch!', type: 'ulti', power: 47, anim: 'smash', desc: 'ULTI: Gigitan mematikan!' }
+      ],
+      svg: ART.orca
+    },
+    {
+      id: 'stingray', name: 'Pari Manta', role: 'Racun', hp: 109, atk: 23,
+      colors: ['#4cc9ff', '#1f5fe0', '#e0f7ff'],
+      skills: [
+        { name: 'Tebasan Sayap', type: 'atk', power: 19, anim: 'dash', desc: 'Tebasan sayap lebar' },
+        { name: 'Pusaran Plankton', type: 'atk', power: 17, status: 'poison', anim: 'proj', proj: '☠️', desc: '☠️ Racun: -8 HP tiap giliran (3x)' },
+        { name: 'Meluncur Anggun', type: 'buff', buff: 'evade', anim: 'buff', desc: '💨 Hindari 1 serangan berikutnya' },
+        { name: 'Badai Manta!', type: 'ulti', power: 40, status: 'poison', anim: 'proj', proj: '🌀', desc: 'ULTI: Damage + ☠️ Racun' }
+      ],
+      svg: ART.stingray
+    },
+    {
+      id: 'dolphin', name: 'Lumba-lumba', role: 'Cepat', hp: 123, atk: 24,
+      colors: ['#64748b', '#94a3b8', '#f1f5f9'],
+      skills: [
+        { name: 'Sundulan Gesit', type: 'atk', power: 21, anim: 'dash', desc: 'Sundulan cepat & akurat' },
+        { name: 'Gelombang Sonar', type: 'atk', power: 23, anim: 'proj', proj: '📡', desc: 'Gelombang suara menembus' },
+        { name: 'Lompatan Ceria', type: 'heal', heal: 24, anim: 'buff', desc: 'Pulihkan +24 HP (jeda 1 giliran)' },
+        { name: 'Sonar Super!', type: 'ulti', power: 44, anim: 'proj', proj: '💥', desc: 'ULTI: Ledakan sonar dahsyat!' }
+      ],
+      svg: ART.dolphin
+    },
+    {
+      id: 'redcrab', name: 'Kepiting Merah', role: 'Counter', hp: 134, atk: 22,
+      colors: ['#dc2626', '#ef4444', '#fde047'],
+      skills: [
+        { name: 'Capit Ganda', type: 'atk', power: 21, anim: 'smash', desc: 'Dua jepitan cepat' },
+        { name: 'Posisi Pantul', type: 'buff', buff: 'reflect', anim: 'buff', desc: '🔁 Balas 50% damage (2 serangan)' },
+        { name: 'Zirah Merah', type: 'buff', buff: 'shield', anim: 'buff', desc: '🛡️ Tahan 2 serangan (-50%)' },
+        { name: 'Jepit Penghancur!', type: 'ulti', power: 43, anim: 'smash', desc: 'ULTI: Hantaman dua capit!' }
+      ],
+      svg: ART.redcrab
+    },
+    {
+      id: 'hammerhead', name: 'Hiu Martil', role: 'Penghancur', hp: 115, atk: 26,
+      colors: ['#c9a074', '#7a5230', '#f7ecdc'],
+      skills: [
+        { name: 'Gigit Hiu', type: 'atk', power: 19, anim: 'dash', desc: 'Gigitan ganas hiu' },
+        { name: 'Hantam Martil', type: 'atk', power: 15, status: 'stun', anim: 'smash', desc: '30% 💫 Stun musuh' },
+        { name: 'Pecah Pertahanan', type: 'atk', power: 16, status: 'defDown', anim: 'dash', desc: '💔 Musuh terima +25% (2 serangan)' },
+        { name: 'Amukan Hiu!', type: 'ulti', power: 44, anim: 'smash', desc: 'ULTI: Serangan palu laut!' }
+      ],
+      svg: ART.hammerhead
+    },
+    {
+      id: 'whiteshark', name: 'Hiu Putih', role: 'Predator', hp: 116, atk: 26,
+      colors: ['#93aac4', '#3f5876', '#ffffff'],
+      skills: [
+        { name: 'Gigitan Ganas', type: 'atk', power: 22, anim: 'dash', desc: 'Gigitan rahang tajam' },
+        { name: 'Serbuan Kejut', type: 'atk', power: 16, status: 'defDown', anim: 'smash', desc: '💔 Musuh terima +25% (2 serangan)' },
+        { name: 'Cium Darah', type: 'buff', buff: 'atkUp', anim: 'buff', desc: '🔥 2 serangan berikutnya +30%' },
+        { name: 'Terkaman Maut!', type: 'ulti', power: 46, anim: 'dash', desc: 'ULTI: Terkaman dari kedalaman!' }
+      ],
+      svg: ART.whiteshark
+    },
+    {
+      id: 'marlin', name: 'Ikan Marlin', role: 'Penusuk', hp: 106, atk: 24,
+      colors: ['#3b82f6', '#fbbf24', '#f8fafc'],
+      skills: [
+        { name: 'Tusukan Paruh', type: 'atk', power: 23, anim: 'dash', desc: 'Tusukan paruh runcing' },
+        { name: 'Sayatan Luka', type: 'atk', power: 16, status: 'poison', anim: 'smash', desc: '☠️ Luka: -8 HP tiap giliran (3x)' },
+        { name: 'Lompatan Kilat', type: 'buff', buff: 'evade', anim: 'buff', desc: '💨 Hindari 1 serangan berikutnya' },
+        { name: 'Tusukan Petir!', type: 'ulti', power: 45, anim: 'dash', desc: 'ULTI: Tusukan secepat kilat!' }
+      ],
+      svg: ART.marlin
+    },
+    {
+      id: 'turtle', name: 'Penyu', role: 'Benteng', hp: 136, atk: 19,
+      colors: ['#7ea2cf', '#34506f', '#eef4fb'],
+      skills: [
+        { name: 'Gigitan Paruh', type: 'atk', power: 19, anim: 'dash', desc: 'Gigitan paruh keras' },
+        { name: 'Cangkang Kokoh', type: 'buff', buff: 'shield', anim: 'buff', desc: '🛡️ Tahan 2 serangan (-50%)' },
+        { name: 'Napas Panjang', type: 'heal', heal: 24, anim: 'buff', desc: 'Pulihkan +24 HP (jeda 1 giliran)' },
+        { name: 'Hantaman Cangkang!', type: 'ulti', power: 38, status: 'stun', anim: 'smash', desc: 'ULTI: Damage + 50% 💫 Stun' }
+      ],
+      svg: ART.turtle
+    },
+    {
+      id: 'megalodon', name: 'MEGALODON', role: 'Raja Purba (BOSS)', hp: 132, bossHp: 150, atk: 21, isBoss: true,
+      colors: ['#64748b', '#1e293b', '#cbd5e1', '#7f1d1d', '#fde047'],
+      skills: [
+        { name: 'Gigitan Purba', type: 'atk', power: 18, anim: 'smash', desc: 'Gigitan rahang raksasa' },
+        { name: 'Kulit Purba', type: 'buff', buff: 'shield', anim: 'buff', desc: '🛡️ Tahan 2 serangan (-50%)' },
+        { name: 'Hantaman Ekor', type: 'atk', power: 14, status: 'defDown', anim: 'smash', desc: '💔 Musuh terima +25% (2 serangan)' },
+        { name: 'MEGA CHOMP!', type: 'ulti', power: 42, anim: 'beam', desc: 'ULTI: Terjangan rahang purba!' }
+      ],
+      svg: ART.megalodon
+    }
+  ];
+
+  // ================= APP STATE =================
+  let gameMode = 'adventure'; // 'adventure' | 'pvp' | 'cpu'
+  let cpuDifficulty = 'normal'; // 'easy' | 'normal' | 'hard'
+  let activeSlot = 'p1'; // which slot the next tapped character goes to
+  let selectedP1 = null;
+  let selectedP2 = null;
+  let previewId = 'tuna';
+
+  let battle = null;
+  let isAnimating = false;
+
+  // ================= DOM REFS =================
+  const $ = (id) => document.getElementById(id);
+  const screens = {
+    home: $('screen-home'),
+    select: $('screen-select'),
+    battle: $('screen-battle')
+  };
+
+  function showScreen(name) {
+    Object.keys(screens).forEach(k => screens[k].classList.toggle('active', k === name));
+  }
+
+  // ================= BACKGROUND BUBBLES =================
+  function initBubbles() {
+    const bg = $('ocean-bg');
+    for (let i = 0; i < 16; i++) {
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      const size = 8 + Math.random() * 18;
+      b.style.width = size + 'px';
+      b.style.height = size + 'px';
+      b.style.left = (Math.random() * 96) + '%';
+      b.style.animationDuration = (6 + Math.random() * 9) + 's';
+      b.style.animationDelay = (-Math.random() * 10) + 's';
+      bg.appendChild(b);
+    }
+    const fishColors = ['rgba(255,255,255,0.6)', 'rgba(255,210,63,0.6)', 'rgba(255,107,107,0.55)', 'rgba(11,60,110,0.22)', 'rgba(255,255,255,0.5)'];
+    for (let i = 0; i < 5; i++) {
+      const f = document.createElement('div');
+      const rev = i % 2 === 1;
+      f.className = 'bg-fish' + (rev ? ' rev' : '');
+      const s = 20 + Math.random() * 22;
+      f.style.width = s + 'px';
+      f.style.height = (s / 2) + 'px';
+      f.style.top = (14 + Math.random() * 62) + '%';
+      f.style.animationDuration = (16 + Math.random() * 14) + 's';
+      f.style.animationDelay = (-Math.random() * 22) + 's';
+      const c = fishColors[i];
+      f.innerHTML = `<svg viewBox="0 0 40 20" width="100%" height="100%"><path d="M10 10 Q24 0 38 10 Q24 20 10 10Z" fill="${c}"/><path d="M12 10 L1 3 L3 10 L1 17Z" fill="${c}"/></svg>`;
+      bg.appendChild(f);
+    }
+  }
+
+  // ================= HOME SCREEN =================
+  function renderHome() {
+    const showcase = $('home-showcase');
+    const tuna = ROSTER[0];
+    const boss = ROSTER.find(c => c.isBoss);
+    const hermit = ROSTER[1];
+    showcase.innerHTML = `
+      <div class="showcase-wrap side"><div class="showcase-item" style="width:92px;height:72px">${tuna.svg()}</div></div>
+      <div class="showcase-wrap center"><div class="showcase-item delay" style="width:146px;height:105px">${boss.svg()}</div></div>
+      <div class="showcase-wrap side flip"><div class="showcase-item delay2" style="width:92px;height:72px">${hermit.svg()}</div></div>
+    `;
+
+    const badge = $('home-adv-badge');
+    if (saveData.bossUnlocked && saveData.advStage >= ADV_TOTAL) {
+      badge.textContent = `🏆 TAMAT! (${ADV_TOTAL}/${ADV_TOTAL} + BOSS)`;
+    } else if (saveData.advStage >= ADV_TOTAL) {
+      badge.textContent = '🔥 FINAL BOSS SIAP!';
+    } else {
+      badge.textContent = `${saveData.advStage}/${ADV_TOTAL} Stage`;
+    }
+
+    if (typeof renderAccount === 'function') renderAccount();
+    $('boss-status-text').textContent = saveData.bossUnlocked
+      ? '🔓 Megalodon: TERBUKA & Bisa Dimainkan!'
+      : '🔒 Megalodon: Tamatkan Mode Adventure';
+  }
+
+  // ================= CHARACTER SELECT =================
+  function openSelect(mode) {
+    gameMode = mode;
+    activeSlot = 'p1';
+    selectedP1 = null;
+    selectedP2 = null;
+    previewId = 'tuna';
+    renderSelect();
+    showScreen('select');
+    const rs = document.querySelector('.roster-scroll');
+    if (rs) rs.scrollTop = 0;
+  }
+
+  const charById = (id) => ROSTER.find(c => c.id === id) || null;
+
+  function slotHTML(ch, o) {
+    return `<div class="slot-head"><span class="slot-tag">${o.tag}</span><span class="slot-state">${o.state}</span></div>
+      <div class="slot-art">${ch ? ch.svg() : '<div class="slot-empty">?</div>'}</div>
+      <div class="slot-name">${ch ? ch.name : 'Belum dipilih'}</div>
+      <div class="slot-stats">${ch ? `❤️${o.hp || ch.hp} ⚔️${ch.atk}` : o.hint}</div>`;
+  }
+
+  function renderSelect() {
+    const title = $('select-title');
+    const sub = $('select-sub');
+    const isAdv = gameMode === 'adventure';
+    const isPvp = gameMode === 'pvp';
+    const c1 = charById(selectedP1);
+    const c2 = charById(selectedP2);
+    if (isAdv) activeSlot = 'p1';
+
+    // Title + instruction pill
+    let subText = '', subCls = 'p1';
+    if (isAdv) {
+      const stageNum = saveData.advStage;
+      title.textContent = stageNum >= ADV_TOTAL ? '🗺️ Adventure • FINAL BOSS' : `🗺️ Adventure • Stage ${stageNum + 1}/${ADV_TOTAL}`;
+      if (c1) { subText = '✅ Siap! Ketuk karakter lain untuk ganti'; subCls = 'ready'; }
+      else subText = '👇 Pilih jagoanmu dari daftar';
+    } else {
+      const diffName = cpuDifficulty === 'easy' ? 'Mudah' : cpuDifficulty === 'hard' ? 'Sulit' : 'Normal';
+      title.textContent = isPvp ? '⚔️ Duel 2 Pemain' : `🤖 1 Pemain vs CPU (${diffName})`;
+      if (c1 && c2) { subText = '✅ Siap duel! Ketuk kotak P1/' + (isPvp ? 'P2' : 'CPU') + ' untuk ganti'; subCls = 'ready'; }
+      else if (activeSlot === 'p1') { subText = isPvp ? '👇 PEMAIN 1, pilih jagoanmu!' : '👇 Pilih jagoanmu!'; subCls = 'p1'; }
+      else { subText = isPvp ? '👇 PEMAIN 2, pilih jagoanmu!' : '👇 Pilih lawan CPU!'; subCls = 'p2'; }
+    }
+    sub.textContent = subText;
+    sub.className = 'select-sub ' + subCls;
+
+    // Slot cards
+    const s1 = $('slot-pick-p1');
+    const s2 = $('slot-pick-p2');
+    s1.className = 'slot-card p1' + (activeSlot === 'p1' ? ' active' : '');
+    s1.innerHTML = slotHTML(c1, {
+      tag: 'P1',
+      state: activeSlot === 'p1' ? '👆 MEMILIH' : (c1 ? 'Ketuk ganti' : 'Kosong'),
+      hint: isPvp ? 'Pemain 1' : 'Jagoanmu'
+    });
+    if (isAdv) {
+      const isBossStage = saveData.advStage >= ADV_TOTAL;
+      const opp = isBossStage ? ROSTER.find(c => c.isBoss) : ROSTER[saveData.advStage];
+      s2.className = 'slot-card p2 fixed';
+      s2.innerHTML = slotHTML(opp, {
+        tag: isBossStage ? 'BOSS' : 'LAWAN',
+        state: isBossStage ? '🔥 FINAL' : `Stage ${saveData.advStage + 1}`,
+        hp: isBossStage ? opp.bossHp : opp.hp
+      });
+    } else {
+      s2.className = 'slot-card p2' + (activeSlot === 'p2' ? ' active' : '');
+      s2.innerHTML = slotHTML(c2, {
+        tag: isPvp ? 'P2' : 'CPU',
+        state: activeSlot === 'p2' ? '👆 MEMILIH' : (c2 ? 'Ketuk ganti' : 'Kosong'),
+        hint: isPvp ? 'Pemain 2' : 'Lawan CPU'
+      });
+    }
+
+    // Info strip for the last tapped character
+    const pChar = charById(previewId) || ROSTER[0];
+    const prevLocked = pChar.isBoss && !saveData.bossUnlocked;
+    $('info-strip').innerHTML = prevLocked
+      ? `<b>🔒 ${pChar.name}</b> • Tamatkan Mode Adventure untuk membuka karakter ini.`
+      : `<b>${pChar.name}</b> • ${pChar.role} • ❤️${pChar.hp} ⚔️${pChar.atk} — Jurus: ${pChar.skills.map(sk => sk.name).join(', ')}`;
+
+    // Roster grid
+    const grid = $('roster-grid');
+    grid.className = 'roster-grid picking-' + activeSlot;
+    grid.innerHTML = '';
+    ROSTER.forEach(ch => {
+      const locked = ch.isBoss && !saveData.bossUnlocked;
+      const card = document.createElement('div');
+      card.className = 'char-card' + (ch.isBoss ? ' boss-card' : '') + (locked ? ' locked' : '');
+      if (selectedP1 === ch.id) card.classList.add('selected-p1');
+      if (!isAdv && selectedP2 === ch.id) card.classList.add('selected-p2');
+
+      let tags = '';
+      if (selectedP1 === ch.id) tags += '<span class="pick-tag p1">P1</span>';
+      if (!isAdv && selectedP2 === ch.id) tags += `<span class="pick-tag p2">${isPvp ? 'P2' : 'CPU'}</span>`;
+
+      if (ch.isBoss) {
+        card.innerHTML = `
+          ${tags}
+          <div style="width:94px;height:62px;flex-shrink:0">${ch.svg()}</div>
+          <div style="flex:1;text-align:left">
+            <div style="font-size:14px;font-weight:700;color:#fff;text-shadow:0 2px 0 #0b2545">${locked ? '🔒 ' : '👑 '}${ch.name}</div>
+            <div style="font-size:11px;color:#fff6d6;font-weight:600;text-shadow:0 1px 0 rgba(11,37,69,0.5)">${locked ? 'Kalahkan Final Boss di Mode Adventure untuk membuka!' : `HP ${ch.hp} • ATK ${ch.atk} • MEGA CHOMP!`}</div>
+          </div>
+        `;
+      } else {
+        card.innerHTML = `
+          ${tags}
+          <div class="char-thumb">${ch.svg()}</div>
+          <div class="char-name">${ch.name}</div>
+          <div class="char-mini">❤️${ch.hp} ⚔️${ch.atk}</div>
+        `;
+      }
+
+      card.addEventListener('click', () => {
+        SFX.click();
+        previewId = ch.id;
+        if (locked) { renderSelect(); return; }
+        if (isAdv) {
+          selectedP1 = ch.id;
+        } else if (activeSlot === 'p1') {
+          selectedP1 = ch.id;
+          if (!selectedP2) activeSlot = 'p2';
+        } else {
+          selectedP2 = ch.id;
+          if (!selectedP1) activeSlot = 'p1';
+        }
+        renderSelect();
+      });
+      grid.appendChild(card);
+    });
+
+    // Start button
+    const startBtn = $('btn-start-battle');
+    if (isAdv) {
+      startBtn.disabled = !c1;
+      startBtn.textContent = !c1 ? 'Pilih jagoan dulu' : (saveData.advStage >= ADV_TOTAL ? 'Lawan FINAL BOSS! 🔥' : `Mulai Stage ${saveData.advStage + 1}! ⚔️`);
+    } else {
+      startBtn.disabled = !(c1 && c2);
+      startBtn.textContent = !c1 ? 'Pilih jagoan P1 dulu' : (!c2 ? (isPvp ? 'Pilih jagoan P2 dulu' : 'Pilih lawan CPU dulu') : 'Mulai Duel! ⚔️');
+    }
+  }
+
+  function pickRandom() {
+    SFX.click();
+    const pool = ROSTER.filter(c => !c.isBoss || saveData.bossUnlocked);
+    const pick = () => pool[Math.floor(Math.random() * pool.length)].id;
+    if (gameMode === 'adventure') {
+      selectedP1 = pick();
+      previewId = selectedP1;
+    } else {
+      selectedP1 = pick();
+      selectedP2 = pick();
+      previewId = activeSlot === 'p1' ? selectedP1 : selectedP2;
+    }
+    renderSelect();
+  }
+
+  // ================= BATTLE ENGINE =================
+  // ================= BALANCE RULES (tuned with ~187.000 simulated duels) =================
+  const RULES = {
+    pearlHeal: 30,
+    ultiHit: 25, ultiMiss: 10, ultiTaken: 20, ultiSelf: 20,
+    atkUp: 0.30, defDown: 0.25, shield: 0.50, reflect: 0.50, blindMiss: 0.35,
+    crit: 0.12, critUlti: 0.20, critMul: 1.5,
+    stun: 0.30, stunUlti: 0.50,
+    poisonTick: 8, poisonTurns: 3,
+    cdHeal: 2, cdBuff: 2,
+    climaxTurn: 30, climaxMul: 1.3,
+    charges: { shield: 2, reflect: 2, evade: 1, atkUp: 2, defDown: 2, blind: 2 }
+  };
+  const STATUS_INFO = {
+    shield:  { icon: '🛡️', label: 'Perisai', kind: 'buff',   tip: 'PERISAI: damage yang diterima -50%. Angka = sisa serangan yang bisa ditahan.' },
+    reflect: { icon: '🔁', label: 'Pantul',  kind: 'buff',   tip: 'PANTUL: 50% damage yang diterima dibalikkan ke penyerang. Angka = sisa pantulan.' },
+    evade:   { icon: '💨', label: 'Hindar',  kind: 'buff',   tip: 'HINDAR: serangan biasa berikutnya pasti meleset. ULTI tetap kena.' },
+    atkUp:   { icon: '🔥', label: 'ATK↑',    kind: 'buff',   tip: 'ATK NAIK: serangan +30%. Angka = sisa serangan yang diperkuat.' },
+    stunImm: { icon: '✨', label: 'Kebal',   kind: 'buff',   tip: 'KEBAL STUN: baru lepas dari stun, tidak bisa di-stun lagi sampai giliran berikutnya selesai.' },
+    defDown: { icon: '💔', label: 'DEF↓',    kind: 'debuff', tip: 'DEF TURUN: damage yang diterima +25%. Angka = sisa serangan.' },
+    blind:   { icon: '🖤', label: 'Tinta',   kind: 'debuff', tip: 'TINTA: serangan biasa 35% meleset. ULTI tidak terpengaruh. Angka = sisa serangan.' },
+    poison:  { icon: '☠️', label: 'Racun',   kind: 'debuff', tip: 'RACUN: -8 HP di setiap awal giliran. Angka = sisa giliran.' },
+    stun:    { icon: '💫', label: 'Stun',    kind: 'debuff', tip: 'STUN: giliran berikutnya dilewati, lalu kebal stun 1 giliran.' }
+  };
+  const STATUS_ORDER = ['shield', 'reflect', 'evade', 'atkUp', 'stunImm', 'defDown', 'blind', 'poison', 'stun'];
+  const STFX_HTML = '<div class="st-fx"><div class="fx-atk"></div><div class="fx-shield"></div><div class="fx-reflect"></div>' +
+    '<div class="fx-blind"><i></i><i></i><i></i></div><div class="fx-poison"><i></i><i></i><i></i><i></i></div>' +
+    '<div class="fx-def">DEF⬇</div><div class="fx-stun"><i>⭐</i><i>💫</i><i>⭐</i></div></div>';
+
+  function createFighter(charId, isBossFight = false) {
+    const base = ROSTER.find(c => c.id === charId) || ROSTER[0];
+    const maxHp = (isBossFight && base.bossHp) ? base.bossHp : base.hp;
+    return {
+      id: base.id,
+      name: base.name,
+      role: base.role,
+      isBoss: !!base.isBoss,
+      isBossFight,
+      maxHp,
+      hp: maxHp,
+      atk: base.atk,
+      ulti: 0,
+      pearls: 2,
+      cd: [0, 0, 0, 0],
+      colors: base.colors,
+      skills: base.skills,
+      svg: base.svg,
+      status: { shield: 0, reflect: 0, evade: 0, atkUp: 0, defDown: 0, blind: 0, poison: 0, stun: 0, stunImm: 0 }
+    };
+  }
+
+  const sideLabel = (side) => side === 'p1' ? 'Pemain 1' : (gameMode === 'pvp' ? 'Pemain 2' : (battle && battle.isBossFight ? 'Boss' : 'CPU'));
+
+  function startBattle() {
+    let p1Id = selectedP1;
+    let p2Id = selectedP2;
+    let isBossFight = false;
+
+    if (gameMode === 'adventure') {
+      if (saveData.advStage >= ADV_TOTAL) {
+        p2Id = 'megalodon';
+        isBossFight = true;
+      } else {
+        p2Id = ROSTER[saveData.advStage].id;
+      }
+    }
+
+    // Fairness: PvP uses a coin flip; whoever moves second starts with Perisai x1
+    const first = (gameMode === 'pvp' && Math.random() < 0.5) ? 'p2' : 'p1';
+    const second = first === 'p1' ? 'p2' : 'p1';
+
+    battle = {
+      p1: createFighter(p1Id, false),
+      p2: createFighter(p2Id, isBossFight),
+      turn: first,
+      turnCount: 1,
+      over: false,
+      climax: false,
+      isBossFight
+    };
+    battle[second].status.shield = 1;
+    isAnimating = false;
+
+    const pill = $('stage-pill');
+    pill.classList.remove('boss');
+    if (gameMode === 'adventure') {
+      if (isBossFight) {
+        pill.textContent = '🔥 ADVENTURE • FINAL BOSS';
+        pill.classList.add('boss');
+      } else {
+        pill.textContent = `🗺️ ADVENTURE • STAGE ${saveData.advStage + 1}/${ADV_TOTAL}`;
+      }
+    } else if (gameMode === 'pvp') {
+      pill.textContent = '⚔️ DUEL 2 PEMAIN';
+    } else {
+      pill.textContent = `🤖 VS CPU (${cpuDifficulty.toUpperCase()})`;
+    }
+
+    const slotP1 = $('slot-p1');
+    const slotP2 = $('slot-p2');
+    slotP1.classList.toggle('giant-fighter', battle.p1.isBoss);
+    slotP2.classList.toggle('giant-fighter', battle.p2.isBoss);
+    $('arena').classList.remove('climax');
+
+    ['p1', 'p2'].forEach(side => {
+      const f = battle[side];
+      const sp = $('sprite-' + side);
+      sp.className = 'fighter-sprite';
+      sp.innerHTML = `${f.isBoss ? '<div class="boss-aura"></div>' : ''}<div class="sprite-inner">${f.svg()}</div>${STFX_HTML}`;
+    });
+
+    $('fx-layer').innerHTML = '';
+    $('result-modal').classList.remove('show');
+
+    updateBattleHUD();
+    renderSkillButtons();
+
+    const shieldNote = `${battle[second].name} jalan kedua, mulai dengan 🛡️ Perisai 1.`;
+    if (isBossFight) {
+      setDialog(`⚠️ FINAL BOSS MUNCUL! ${battle.p2.name} (${battle.p2.maxHp} HP)! Giliranmu duluan. ${shieldNote}`);
+    } else if (gameMode === 'pvp') {
+      setDialog(`🪙 Lempar koin: ${sideLabel(first)} (${battle[first].name}) jalan duluan! ${shieldNote}`);
+    } else {
+      setDialog(`Pertarungan dimulai! Giliranmu duluan, ${battle.p1.name}! ${shieldNote}`);
+    }
+
+    showScreen('battle');
+    SFX.click();
+  }
+
+  function setDialog(msg) {
+    $('rpg-dialog').textContent = msg;
+  }
+
+  function updateAuras(side) {
+    const f = battle[side];
+    const sp = $('sprite-' + side);
+    const fx = sp.querySelector('.st-fx');
+    if (fx) ['shield', 'reflect', 'atkUp', 'defDown', 'blind', 'poison', 'stun'].forEach(k => fx.classList.toggle('on-' + k, f.status[k] > 0));
+    sp.classList.toggle('st-evade', f.status.evade > 0);
+    sp.classList.toggle('st-poison', f.status.poison > 0);
+  }
+
+  function updateBattleHUD() {
+    $('turn-counter').textContent = `Giliran ${battle.turnCount}` + (battle.climax ? ' • 🌊 ARUS PASANG' : '');
+    $('turn-counter').classList.toggle('climax', battle.climax);
+    ['p1', 'p2'].forEach(side => {
+      const f = battle[side];
+      const hud = $('hud-' + side);
+      hud.classList.toggle('active-turn', !battle.over && battle.turn === side);
+      const isTurn = !battle.over && battle.turn === side;
+      $('slot-' + side).classList.toggle('my-turn', isTurn);
+      $('marker-' + side + '-text').textContent = side === 'p1'
+        ? (gameMode === 'pvp' ? 'GILIRAN P1' : 'GILIRANMU')
+        : (gameMode === 'pvp' ? 'GILIRAN P2' : (f.isBossFight || f.isBoss ? 'GILIRAN BOSS' : 'GILIRAN CPU'));
+
+      const labelPrefix = side === 'p1' ? 'P1: ' : (gameMode === 'pvp' ? 'P2: ' : (f.isBossFight ? 'BOSS: ' : 'CPU: '));
+      $('hud-' + side + '-name').textContent = labelPrefix + f.name;
+
+      const pct = Math.max(0, Math.min(100, (f.hp / f.maxHp) * 100));
+      const hpEl = $('hud-' + side + '-hp');
+      const trailEl = $('hud-' + side + '-trail');
+      hpEl.style.width = pct + '%';
+      trailEl.style.width = pct + '%';
+      hpEl.classList.toggle('med', pct <= 50 && pct > 25);
+      hpEl.classList.toggle('low', pct <= 25);
+      $('hud-' + side + '-hp-txt').textContent = `${f.hp} / ${f.maxHp}`;
+
+      const ultiEl = $('hud-' + side + '-ulti');
+      ultiEl.style.width = Math.min(100, f.ulti) + '%';
+      ultiEl.classList.toggle('ready', f.ulti >= 100);
+      $('hud-' + side + '-ulti-txt').textContent = Math.min(100, f.ulti) + '%';
+
+      const noCount = { evade: 1, stun: 1, stunImm: 1 };
+      $('hud-' + side + '-status').innerHTML = STATUS_ORDER.filter(k => f.status[k] > 0).map(k => {
+        const S = STATUS_INFO[k];
+        return `<button type="button" class="status-badge ${S.kind}" data-tip="${k}">${S.icon} ${S.label}${noCount[k] ? '' : ' ' + f.status[k]}</button>`;
+      }).join('');
+      updateAuras(side);
+    });
+  }
+
+  function renderSkillButtons() {
+    const isCpuTurn = (gameMode !== 'pvp' && battle.turn === 'p2');
+    ['p1', 'p2'].forEach(side => {
+      const f = battle[side];
+      const mine = !battle.over && battle.turn === side;
+      const cpuSide = gameMode !== 'pvp' && side === 'p2';
+      const locked = !mine || battle.over || isAnimating || cpuSide || (isCpuTurn && side === 'p2');
+      const panel = $('panel-' + side);
+      panel.classList.toggle('active', mine);
+      panel.classList.toggle('waiting', !mine);
+      panel.querySelector('.panel-tag').textContent = side === 'p1' ? 'P1' : (gameMode === 'pvp' ? 'P2' : (f.isBossFight || f.isBoss ? 'BOSS' : 'CPU'));
+      $('panel-' + side + '-state').textContent = battle.over ? 'Selesai' : (mine ? (cpuSide ? 'Sedang berpikir…' : 'Giliranmu!') : 'Tunggu');
+
+      const grid = $('skills-' + side);
+      grid.innerHTML = f.skills.map((sk, idx) => {
+        const isUlti = sk.type === 'ulti';
+        const ultiReady = f.ulti >= 100;
+        const cd = f.cd[idx] || 0;
+        const stIcon = sk.status ? ' ' + STATUS_INFO[sk.status].icon : '';
+        let tag = '';
+        if (cd > 0) tag = `⏳ ${cd}`;
+        else if (sk.type === 'atk') tag = `PWR ${sk.power}${stIcon}`;
+        else if (sk.type === 'ulti') tag = ultiReady ? `SIAP!${stIcon}` : `${f.ulti}%`;
+        else if (sk.type === 'heal') tag = `+${sk.heal} HP`;
+        else tag = `${STATUS_INFO[sk.buff].icon} BUFF`;
+        const cls = 'skill-btn t-' + sk.type + (isUlti ? ' ulti' + (ultiReady && mine ? ' ready' : '') : '') + (cd > 0 ? ' on-cd' : '');
+        const dis = locked || (isUlti && !ultiReady) || cd > 0;
+        return `<button type="button" class="${cls}" data-side="${side}" data-idx="${idx}" title="${sk.desc.replace(/"/g, '&quot;')}"${dis ? ' disabled' : ''}>
+          <span class="skill-name">${isUlti ? '⚡ ' : ''}${sk.name}</span>
+          <span class="skill-pwr">${tag}</span>
+        </button>`;
+      }).join('');
+
+      const pearl = $('pearl-' + side);
+      pearl.textContent = `🦪 +${RULES.pearlHeal} HP • ${f.pearls}`;
+      pearl.disabled = locked || f.pearls <= 0 || f.hp >= f.maxHp;
+    });
+  }
+
+  // ================= VISUAL FX HELPERS =================
+  function spawnFloat(side, text, cls = '', dy = 0) {
+    const fx = $('fx-layer');
+    const el = document.createElement('div');
+    el.className = 'float-num ' + cls;
+    el.textContent = text;
+    el.style.left = side === 'p1' ? '26%' : '74%';
+    el.style.top = (36 + dy) + '%';
+    fx.appendChild(el);
+    setTimeout(() => el.remove(), 1250);
+  }
+
+  function spawnShieldFlash(side) {
+    const fx = $('fx-layer');
+    const el = document.createElement('div');
+    el.className = 'shield-flash';
+    el.style.left = side === 'p1' ? '26%' : '74%';
+    fx.appendChild(el);
+    setTimeout(() => el.remove(), 500);
+  }
+
+  function spawnShockwave(side) {
+    const fx = $('fx-layer');
+    const ring = document.createElement('div');
+    ring.className = 'shockwave';
+    ring.style.left = side === 'p1' ? '26%' : '74%';
+    ring.style.top = '52%';
+    fx.appendChild(ring);
+    setTimeout(() => ring.remove(), 450);
+  }
+
+  function spawnSlash(side) {
+    const fx = $('fx-layer');
+    const div = document.createElement('div');
+    div.className = 'slash-fx';
+    div.style.left = side === 'p1' ? '26%' : '74%';
+    div.style.top = '50%';
+    div.innerHTML = `<svg viewBox="0 0 100 100" width="96" height="96">
+      <path d="M12 82 Q45 42 88 12" stroke="#fef08a" stroke-width="9" stroke-linecap="round" fill="none"/>
+      <path d="M22 92 Q54 52 94 26" stroke="#f97316" stroke-width="5" stroke-linecap="round" fill="none"/>
+    </svg>`;
+    fx.appendChild(div);
+    setTimeout(() => div.remove(), 380);
+  }
+
+  function spawnProjectile(fromSide, emoji) {
+    const fx = $('fx-layer');
+    const p = document.createElement('div');
+    p.className = 'projectile ' + (fromSide === 'p1' ? 'proj-p1' : 'proj-p2');
+    p.textContent = emoji || '💧';
+    fx.appendChild(p);
+    setTimeout(() => p.remove(), 450);
+  }
+
+  function spawnMegaBeam(fromSide) {
+    const fx = $('fx-layer');
+    const beam = document.createElement('div');
+    beam.className = 'mega-beam ' + (fromSide === 'p1' ? 'from-left' : 'from-right');
+    fx.appendChild(beam);
+    setTimeout(() => beam.remove(), 680);
+  }
+
+  function spawnLegoBurst(side, colors) {
+    const fx = $('fx-layer');
+    const cx = side === 'p1' ? 25 : 75;
+    for (let i = 0; i < 16; i++) {
+      const b = document.createElement('div');
+      b.className = 'lego-brick';
+      b.style.left = cx + '%';
+      b.style.top = '55%';
+      b.style.background = colors[i % colors.length];
+      const angle = (Math.PI * 2 * i) / 16 + (Math.random() * 0.4);
+      const dist = 45 + Math.random() * 85;
+      b.style.setProperty('--dx', Math.round(Math.cos(angle) * dist) + 'px');
+      b.style.setProperty('--dy', Math.round(Math.sin(angle) * dist - 20) + 'px');
+      b.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 420) + 'deg');
+      fx.appendChild(b);
+      setTimeout(() => b.remove(), 900);
+    }
+  }
+
+  function triggerArenaShake(big = false) {
+    const arena = $('arena');
+    arena.classList.remove('shake', 'big-shake');
+    void arena.offsetWidth;
+    arena.classList.add(big ? 'big-shake' : 'shake');
+  }
+
+  function showUltiBanner(title, sub) {
+    return new Promise(resolve => {
+      const b = $('ulti-banner');
+      $('ulti-banner-title').textContent = '⚡ ' + title.toUpperCase() + ' ⚡';
+      $('ulti-banner-sub').textContent = sub;
+      b.classList.remove('show');
+      void b.offsetWidth;
+      b.classList.add('show');
+      SFX.ulti();
+      setTimeout(() => {
+        b.classList.remove('show');
+        resolve();
+      }, 920);
+    });
+  }
+
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+  // ================= TURN EXECUTION =================
+  const BUFF_MSG = {
+    shield: 'Perisai aktif: 2 serangan berikutnya -50%!',
+    reflect: 'Pantul aktif: 2 serangan berikutnya dibalas 50%!',
+    evade: 'Siap menghindari 1 serangan berikutnya!',
+    atkUp: '2 serangan berikutnya +30% damage!'
+  };
+
+  async function executeAction(side, skillIdx) {
+    if (battle.over || isAnimating) return;
+    isAnimating = true;
+    renderSkillButtons();
+
+    const oppSide = side === 'p1' ? 'p2' : 'p1';
+    const atkF = battle[side];
+    const defF = battle[oppSide];
+    const atkSprite = $('sprite-' + side);
+    const defSprite = $('sprite-' + oppSide);
+    const mul = battle.climax ? RULES.climaxMul : 1;
+
+    // Pearl Heal Action
+    if (skillIdx === 'pearl') {
+      atkF.pearls--;
+      const healed = Math.min(RULES.pearlHeal, atkF.maxHp - atkF.hp);
+      atkF.hp += healed;
+      SFX.heal();
+      atkSprite.classList.add('anim-buff');
+      spawnFloat(side, `+${healed} HP`, 'heal');
+      setDialog(`🦪 ${atkF.name} menggunakan Mutiara HP dan pulih +${healed} HP!`);
+      updateBattleHUD();
+      await wait(650);
+      atkSprite.classList.remove('anim-buff');
+      await endTurn(side);
+      return;
+    }
+
+    const sk = atkF.skills[skillIdx];
+    const isUlti = sk.type === 'ulti';
+
+    if (isUlti) {
+      atkF.ulti = 0;
+      updateBattleHUD();
+      await showUltiBanner(sk.name, `${atkF.name} mengeluarkan Jurus Pamungkas!`);
+    }
+
+    if (sk.type === 'heal') {
+      const healed = Math.min(sk.heal, atkF.maxHp - atkF.hp);
+      atkF.hp += healed;
+      atkF.ulti = Math.min(100, atkF.ulti + RULES.ultiSelf);
+      atkF.cd[skillIdx] = RULES.cdHeal;
+      SFX.heal();
+      atkSprite.classList.add('anim-buff');
+      spawnFloat(side, `+${healed} HP`, 'heal');
+      setDialog(`✨ ${atkF.name} memakai ${sk.name}! Pulih +${healed} HP! (⏳ jeda 1 giliran)`);
+      updateBattleHUD();
+      await wait(650);
+      atkSprite.classList.remove('anim-buff');
+      await endTurn(side);
+      return;
+    }
+
+    if (sk.type === 'buff') {
+      const S = STATUS_INFO[sk.buff];
+      atkF.ulti = Math.min(100, atkF.ulti + RULES.ultiSelf);
+      atkF.cd[skillIdx] = RULES.cdBuff;
+      atkF.status[sk.buff] = RULES.charges[sk.buff];
+      SFX.buff();
+      atkSprite.classList.add('anim-buff');
+      spawnFloat(side, `${S.icon} ${S.label.toUpperCase()}!`, 'status buffpop');
+      setDialog(`✨ ${atkF.name} memakai ${sk.name}! ${BUFF_MSG[sk.buff]}`);
+      updateBattleHUD();
+      await wait(650);
+      atkSprite.classList.remove('anim-buff');
+      await endTurn(side);
+      return;
+    }
+
+    // Attack / Ulti Animation
+    setDialog(`⚔️ ${atkF.name} melancarkan ${sk.name}!`);
+    if (sk.anim === 'beam') {
+      spawnMegaBeam(side);
+      triggerArenaShake(true);
+      await wait(320);
+    } else if (sk.anim === 'proj') {
+      spawnProjectile(side, sk.proj);
+      await wait(360);
+    } else if (sk.anim === 'smash') {
+      atkSprite.classList.add(side === 'p1' ? 'anim-smash-right' : 'anim-smash-left');
+      await wait(290);
+    } else {
+      atkSprite.classList.add(side === 'p1' ? 'anim-dash-right' : 'anim-dash-left');
+      await wait(260);
+    }
+
+    // Evade / Ink miss (ULTI ignores both)
+    let missed = false;
+    if (defF.status.evade > 0 && !isUlti) {
+      defF.status.evade--;
+      missed = true;
+      spawnFloat(oppSide, '💨 HINDAR!', 'status');
+      setDialog(`💨 ${defF.name} melesat menghindari ${sk.name}!`);
+    } else if (atkF.status.blind > 0 && !isUlti) {
+      atkF.status.blind--;
+      if (Math.random() < RULES.blindMiss) {
+        missed = true;
+        spawnFloat(oppSide, '🖤 MELESET!', 'status');
+        setDialog(`🖤 Tinta menutupi pandangan ${atkF.name}! ${sk.name} meleset!`);
+      }
+    }
+
+    if (missed) {
+      atkF.ulti = Math.min(100, atkF.ulti + RULES.ultiMiss);
+      updateBattleHUD();
+    } else {
+      let dmg = sk.power + Math.round((atkF.atk - 20) * 0.65) + Math.floor(Math.random() * 5 - 2);
+      const notes = [];
+      if (atkF.status.atkUp > 0) { dmg = Math.round(dmg * (1 + RULES.atkUp)); atkF.status.atkUp--; notes.push('🔥+30%'); }
+      if (defF.status.defDown > 0) { dmg = Math.round(dmg * (1 + RULES.defDown)); defF.status.defDown--; notes.push('💔+25%'); }
+      let shielded = false;
+      if (defF.status.shield > 0) { dmg = Math.round(dmg * (1 - RULES.shield)); defF.status.shield--; shielded = true; notes.push('🛡️-50%'); }
+      const isCrit = Math.random() < (isUlti ? RULES.critUlti : RULES.crit);
+      if (isCrit) dmg = Math.round(dmg * RULES.critMul);
+      if (battle.climax) notes.push('🌊+30%');
+      dmg = Math.max(5, Math.round(dmg * mul));
+
+      defF.hp = Math.max(0, defF.hp - dmg);
+      if (!isUlti) atkF.ulti = Math.min(100, atkF.ulti + RULES.ultiHit);
+      defF.ulti = Math.min(100, defF.ulti + RULES.ultiTaken);
+
+      if (isCrit || isUlti) SFX.crit(); else SFX.hit();
+      defSprite.classList.add(oppSide === 'p1' ? 'anim-hit-left' : 'anim-hit-right');
+      spawnShockwave(oppSide);
+      if (sk.anim === 'smash' || isUlti) spawnSlash(oppSide);
+      triggerArenaShake(isUlti || isCrit);
+      spawnFloat(oppSide, (isCrit ? 'KRITIS! ' : '') + `-${dmg}`, isCrit ? 'crit' : '');
+      if (shielded) { spawnFloat(oppSide, '🛡️ DITAHAN', 'status', 16); spawnShieldFlash(oppSide); }
+
+      let extraMsg = '';
+      if (defF.status.reflect > 0 && defF.hp > 0) {
+        defF.status.reflect--;
+        const refDmg = Math.max(4, Math.round(dmg * RULES.reflect));
+        atkF.hp = Math.max(1, atkF.hp - refDmg);
+        spawnFloat(side, `🔁 -${refDmg}`, 'status');
+        extraMsg += ` 🔁 Terpantul -${refDmg} ke ${atkF.name}!`;
+      }
+
+      if (sk.status && defF.hp > 0) {
+        const st = sk.status;
+        if (st === 'poison') { defF.status.poison = RULES.poisonTurns; extraMsg += ` ☠️ Kena RACUN ${RULES.poisonTurns} giliran!`; spawnFloat(oppSide, '☠️ RACUN', 'status debuffpop', 30); }
+        if (st === 'blind') { defF.status.blind = RULES.charges.blind; extraMsg += ' 🖤 Kena TINTA (2 serangan rawan meleset)!'; spawnFloat(oppSide, '🖤 TINTA', 'status debuffpop', 30); }
+        if (st === 'defDown') { defF.status.defDown = RULES.charges.defDown; extraMsg += ' 💔 DEF turun (2 serangan +25%)!'; spawnFloat(oppSide, '💔 DEF↓', 'status debuffpop', 30); }
+        if (st === 'stun') {
+          if (defF.status.stunImm) { extraMsg += ' ✨ Kebal stun!'; spawnFloat(oppSide, '✨ KEBAL', 'status', 30); }
+          else if (Math.random() < (isUlti ? RULES.stunUlti : RULES.stun)) { defF.status.stun = 1; extraMsg += ' 💫 STUN! Giliran berikutnya dilewati!'; spawnFloat(oppSide, '💫 STUN!', 'status debuffpop', 30); }
+          else extraMsg += ' (Stun gagal)';
+        }
+      }
+
+      const noteTxt = notes.length ? ` (${notes.join(' ')})` : '';
+      setDialog(`💥 ${atkF.name} memakai ${sk.name}! ${defF.name} -${dmg} HP${noteTxt}${isCrit ? ' KRITIS!' : ''}${extraMsg}`);
+      updateBattleHUD();
+    }
+
+    await wait(isUlti ? 620 : 560);
+    atkSprite.classList.remove('anim-dash-right', 'anim-dash-left', 'anim-smash-right', 'anim-smash-left');
+    defSprite.classList.remove('anim-hit-left', 'anim-hit-right');
+
+    if (defF.hp <= 0) {
+      await handleKO(side, oppSide);
+      return;
+    }
+    await endTurn(side);
+  }
+
+  async function endTurn(finishedSide, acted = true) {
+    const f = battle[finishedSide];
+    for (let i = 0; i < f.cd.length; i++) if (f.cd[i] > 0) f.cd[i]--;
+    if (acted) f.status.stunImm = 0;
+
+    const nextSide = finishedSide === 'p1' ? 'p2' : 'p1';
+    battle.turn = nextSide;
+    battle.turnCount++;
+    const nextF = battle[nextSide];
+
+    // Climax: long matches get +30% damage so nobody can stall forever
+    if (!battle.climax && battle.turnCount >= RULES.climaxTurn) {
+      battle.climax = true;
+      $('arena').classList.add('climax');
+      setDialog('🌊 ARUS PASANG! Laga sudah panjang — semua damage +30% mulai sekarang!');
+      triggerArenaShake(false);
+      updateBattleHUD();
+      await wait(1200);
+    }
+
+    // Poison ticks at the start of the poisoned fighter's turn
+    if (nextF.status.poison > 0 && nextF.hp > 0) {
+      nextF.status.poison--;
+      const pDmg = Math.round(RULES.poisonTick * (battle.climax ? RULES.climaxMul : 1));
+      nextF.hp = Math.max(0, nextF.hp - pDmg);
+      spawnFloat(nextSide, `☠️ -${pDmg}`, 'status poisonpop');
+      SFX.hit();
+      setDialog(`☠️ Racun bekerja! ${nextF.name} -${pDmg} HP${nextF.status.poison > 0 ? ` (sisa ${nextF.status.poison} giliran)` : ' (racun habis)'}.`);
+      updateBattleHUD();
+      await wait(750);
+      if (nextF.hp <= 0) {
+        await handleKO(finishedSide, nextSide);
+        return;
+      }
+    }
+
+    // Stun: skip this turn, then become immune for one turn
+    if (nextF.status.stun > 0) {
+      spawnFloat(nextSide, '💫 LEWAT GILIRAN', 'status');
+      setDialog(`💫 ${nextF.name} masih pusing dan melewatkan giliran! Setelah ini kebal stun.`);
+      updateBattleHUD();
+      renderSkillButtons();
+      await wait(1050);
+      nextF.status.stun = 0;
+      nextF.status.stunImm = 1;
+      await endTurn(nextSide, false);
+      return;
+    }
+
+    updateBattleHUD();
+    isAnimating = false;
+    renderSkillButtons();
+
+    if (gameMode !== 'pvp' && nextSide === 'p2') {
+      setDialog(`🤖 ${nextF.name} sedang memilih jurus...`);
+      await wait(700);
+      if (!battle.over) runCpuTurn();
+    } else {
+      setDialog(`Giliran ${sideLabel(nextSide)} (${nextF.name})! Pilih jurusmu!`);
+    }
+  }
+
+  function runCpuTurn() {
+    const cpu = battle.p2;
+    const foe = battle.p1;
+    const diff = battle.isBossFight ? 'hard' : (gameMode === 'adventure' ? (saveData.advStage >= 10 ? 'hard' : saveData.advStage >= 5 ? 'normal' : 'easy') : cpuDifficulty);
+    const usable = (i) => cpu.cd[i] === 0;
+    const avail = [0, 1, 2].filter(usable);
+    const pickFrom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    if (cpu.pearls > 0 && cpu.hp <= cpu.maxHp * 0.35 && (diff === 'hard' || (diff === 'normal' && Math.random() < 0.6))) {
+      executeAction('p2', 'pearl');
+      return;
+    }
+    if (cpu.ulti >= 100 && (diff !== 'easy' || Math.random() < 0.65)) {
+      executeAction('p2', 3);
+      return;
+    }
+    if (diff === 'easy') {
+      executeAction('p2', pickFrom(avail) ?? 0);
+      return;
+    }
+    const healIdx = cpu.skills.findIndex((s, i) => s.type === 'heal' && usable(i));
+    if (healIdx !== -1 && cpu.hp < cpu.maxHp * 0.5 && Math.random() < 0.65) {
+      executeAction('p2', healIdx);
+      return;
+    }
+    const buffIdx = cpu.skills.findIndex((s, i) => s.type === 'buff' && usable(i) && !cpu.status[s.buff]);
+    // Hard CPU won't swing into an Evade: it buffs up instead when it can
+    if (diff === 'hard' && foe.status.evade > 0 && buffIdx !== -1) {
+      executeAction('p2', buffIdx);
+      return;
+    }
+    if (buffIdx !== -1 && cpu.status.shield === 0 && cpu.status.atkUp === 0 && Math.random() < 0.35) {
+      executeAction('p2', buffIdx);
+      return;
+    }
+    const atkIdxs = avail.filter(i => cpu.skills[i].type === 'atk');
+    executeAction('p2', atkIdxs.length ? pickFrom(atkIdxs) : (avail[0] ?? 0));
+  }
+
+  async function handleKO(winnerSide, loserSide) {
+    battle.over = true;
+    if (gameMode === 'pvp') saveData.stats.pvp++;
+    else if (winnerSide === 'p1') saveData.stats.wins++;
+    else saveData.stats.losses++;
+    persist();
+    const winner = battle[winnerSide];
+    const loser = battle[loserSide];
+
+    SFX.ko();
+    $('sprite-' + loserSide).classList.add('anim-ko');
+    spawnLegoBurst(loserSide, loser.colors);
+    triggerArenaShake(true);
+    setDialog(`💥 ${loser.name} hancur berkeping-keping! ${winner.name} MENANG!`);
+    updateBattleHUD();
+    renderSkillButtons();
+
+    await wait(1050);
+    SFX.win();
+
+    const modal = $('result-modal');
+    const unlockBox = $('modal-unlock-box');
+    unlockBox.style.display = 'none';
+
+    $('modal-winner-svg').innerHTML = winner.svg();
+    const btns = $('modal-btns');
+    btns.innerHTML = '';
+
+    if (gameMode === 'adventure') {
+      if (winnerSide === 'p1') {
+        if (battle.isBossFight) {
+          const firstUnlock = !saveData.bossUnlocked;
+          saveData.bossUnlocked = true;
+          saveData.advStage = ADV_TOTAL;
+          persist();
+
+          $('modal-badge').textContent = '👑 JUARA SAMUDRA!';
+          $('modal-title').textContent = 'MEGALODON DIKALAHKAN!';
+          $('modal-msg').textContent = `${winner.name} berhasil menaklukkan Final Boss Megalodon!`;
+          unlockBox.style.display = 'block';
+          unlockBox.textContent = firstUnlock
+            ? '🎉 KARAKTER BARU TERBUKA! MEGALODON kini bisa dimainkan di semua mode!'
+            : '👑 Kamu kembali menaklukkan MEGALODON! Karakter Boss tetap terbuka di semua mode!';
+
+          addModalBtn(btns, '🔥 Mainkan MEGALODON Sekarang!', 'btn-primary gold', () => {
+            modal.classList.remove('show');
+            openSelect('cpu');
+          });
+          addModalBtn(btns, '🏠 Kembali ke Halaman Awal', 'btn-secondary', goHome);
+        } else {
+          saveData.advStage = Math.min(ADV_TOTAL, saveData.advStage + 1);
+          persist();
+
+          $('modal-badge').textContent = `STAGE ${saveData.advStage}/${ADV_TOTAL} SELESAI!`;
+          $('modal-title').textContent = `${winner.name} Menang!`;
+          $('modal-msg').textContent = saveData.advStage >= ADV_TOTAL
+            ? `Semua ${ADV_TOTAL} hewan laut telah dikalahkan! FINAL BOSS MEGALODON menantimu!`
+            : `Luar biasa! Lanjutkan petualanganmu ke Stage ${saveData.advStage + 1}/${ADV_TOTAL}!`;
+
+          addModalBtn(btns, saveData.advStage >= ADV_TOTAL ? '🔥 Tantang FINAL BOSS!' : 'Lanjut Stage Berikutnya ➡️', 'btn-primary gold', () => {
+            modal.classList.remove('show');
+            startBattle();
+          });
+          addModalBtn(btns, '🔄 Ganti Karakter', 'btn-secondary', () => {
+            modal.classList.remove('show');
+            openSelect('adventure');
+          });
+          addModalBtn(btns, '🏠 Halaman Awal', 'btn-secondary', goHome);
+        }
+      } else {
+        $('modal-badge').textContent = 'KALAH...';
+        $('modal-title').textContent = `${loser.name} Tumbang!`;
+        $('modal-msg').textContent = `${winner.name} terlalu tangguh kali ini. Coba lagi atau ganti strategimu!`;
+        addModalBtn(btns, '🔁 Coba Lagi Stage Ini', 'btn-primary gold', () => {
+          modal.classList.remove('show');
+          startBattle();
+        });
+        addModalBtn(btns, '🔄 Ganti Karakter', 'btn-secondary', () => {
+          modal.classList.remove('show');
+          openSelect('adventure');
+        });
+        addModalBtn(btns, '🏠 Halaman Awal', 'btn-secondary', goHome);
+      }
+    } else {
+      const winLabel = winnerSide === 'p1' ? 'PEMAIN 1 MENANG!' : (gameMode === 'pvp' ? 'PEMAIN 2 MENANG!' : 'CPU MENANG!');
+      $('modal-badge').textContent = winLabel;
+      $('modal-title').textContent = winner.name;
+      $('modal-msg').textContent = `Pertarungan selesai dalam ${battle.turnCount} giliran!`;
+      addModalBtn(btns, '🔁 Duel Lagi (Rematch)', 'btn-primary gold', () => {
+        modal.classList.remove('show');
+        startBattle();
+      });
+      addModalBtn(btns, '🔄 Pilih Karakter Lain', 'btn-secondary', () => {
+        modal.classList.remove('show');
+        openSelect(gameMode);
+      });
+      addModalBtn(btns, '🏠 Halaman Awal', 'btn-secondary', goHome);
+    }
+
+    modal.classList.add('show');
+    if (winnerSide === 'p1' || gameMode === 'pvp') spawnConfetti();
+  }
+
+  function spawnConfetti() {
+    const modal = $('result-modal');
+    const cols = ['#ffd23f', '#ff4d8d', '#3a86ff', '#06d6a0', '#ff9f1c', '#9b5de5'];
+    for (let i = 0; i < 48; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = (Math.random() * 100) + '%';
+      c.style.background = cols[i % cols.length];
+      c.style.width = (6 + Math.random() * 5) + 'px';
+      c.style.animationDuration = (1.8 + Math.random() * 1.6) + 's';
+      c.style.animationDelay = (Math.random() * 0.6) + 's';
+      modal.appendChild(c);
+      setTimeout(() => c.remove(), 4200);
+    }
+  }
+
+  function addModalBtn(parent, text, cls, fn) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls;
+    b.textContent = text;
+    b.addEventListener('click', () => { SFX.click(); fn(); });
+    parent.appendChild(b);
+  }
+
+  function goHome() {
+    $('result-modal').classList.remove('show');
+    renderHome();
+    showScreen('home');
+  }
+
+  // ================= EVENT BINDINGS =================
+  $('btn-sound').addEventListener('click', () => {
+    soundOn = !soundOn;
+    $('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+    if (soundOn) SFX.click();
+    persist();
+  });
+
+  $('btn-mode-adventure').addEventListener('click', () => {
+    SFX.click();
+    openSelect('adventure');
+  });
+
+  $('btn-mode-pvp').addEventListener('click', () => {
+    SFX.click();
+    openSelect('pvp');
+  });
+
+  $('btn-mode-cpu').addEventListener('click', (e) => {
+    if (e.target.closest('.diff-btn')) return;
+    SFX.click();
+    openSelect('cpu');
+  });
+
+  $('home-diff-row').querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      SFX.click();
+      cpuDifficulty = btn.dataset.diff;
+      $('home-diff-row').querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b === btn));
+      persist();
+    });
+  });
+
+  $('btn-reset-save').addEventListener('click', () => {
+    SFX.click();
+    const msg = cloudUser
+      ? 'Reset semua progres (Adventure, Megalodon & statistik) — termasuk yang tersimpan online di akunmu?'
+      : 'Reset semua progres Mode Adventure, statistik, dan kunci kembali Megalodon?';
+    if (confirm(msg)) {
+      saveData = defaultSave();
+      persist();
+      renderHome();
+    }
+  });
+
+  $('btn-select-back').addEventListener('click', () => {
+    SFX.click();
+    goHome();
+  });
+
+  $('btn-random').addEventListener('click', pickRandom);
+
+  ['p1', 'p2'].forEach(side => {
+    $('slot-pick-' + side).addEventListener('click', () => {
+      if (gameMode === 'adventure') return;
+      SFX.click();
+      activeSlot = side;
+      const id = side === 'p1' ? selectedP1 : selectedP2;
+      if (id) previewId = id;
+      renderSelect();
+    });
+  });
+
+  $('btn-start-battle').addEventListener('click', () => {
+    if (gameMode === 'adventure' && !selectedP1) return;
+    if (gameMode !== 'adventure' && (!selectedP1 || !selectedP2)) return;
+    startBattle();
+  });
+
+  $('duel-panels').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled || !battle || battle.over || isAnimating) return;
+    const side = b.dataset.side;
+    if (side !== battle.turn || (gameMode !== 'pvp' && side === 'p2')) return;
+    if (b.classList.contains('pearl-btn')) executeAction(side, 'pearl');
+    else if (b.dataset.idx != null) executeAction(side, +b.dataset.idx);
+  });
+
+  // Tap a status chip -> explain it
+  ['p1', 'p2'].forEach(side => {
+    $('hud-' + side + '-status').addEventListener('click', (e) => {
+      const chip = e.target.closest('.status-badge');
+      if (!chip || !STATUS_INFO[chip.dataset.tip]) return;
+      SFX.click();
+      setDialog(`${STATUS_INFO[chip.dataset.tip].icon} ${STATUS_INFO[chip.dataset.tip].tip}`);
+    });
+  });
+
+  function openStatusHelp() {
+    const rows = STATUS_ORDER.map(k => {
+      const S = STATUS_INFO[k];
+      return `<div class="help-row"><span class="status-badge ${S.kind}">${S.icon} ${S.label}</span><span>${S.tip.replace(/^[A-Z ]+: /, '')}</span></div>`;
+    });
+    rows.push('<div class="help-sep">Aturan main</div>');
+    [
+      ['🪙', 'Duel 2 pemain: lempar koin siapa jalan duluan. Yang jalan kedua mulai dengan 🛡️ Perisai 1.'],
+      ['⚡', 'ULTI terisi saat menyerang & diserang. ULTI tidak bisa dihindari dan tembus Tinta.'],
+      ['⏳', 'Jurus heal & buff perlu jeda 1 giliran sebelum bisa dipakai lagi.'],
+      ['🦪', `Mutiara HP: +${RULES.pearlHeal} HP, 2 kali per laga (memakai giliran).`],
+      ['🌊', `Giliran ${RULES.climaxTurn}+: ARUS PASANG, semua damage +30% supaya laga tidak berlarut.`],
+      ['👆', 'Ketuk chip status di bar HP untuk melihat penjelasannya saat bertarung.']
+    ].forEach(([i, t]) => rows.push(`<div class="help-row"><span class="help-ico">${i}</span><span>${t}</span></div>`));
+    $('help-list').innerHTML = rows.join('');
+    $('status-help').classList.add('show');
+  }
+  $('btn-status-help').addEventListener('click', () => { SFX.click(); openStatusHelp(); });
+  $('btn-help-close').addEventListener('click', () => { SFX.click(); $('status-help').classList.remove('show'); });
+
+  $('btn-battle-menu').addEventListener('click', () => {
+    SFX.click();
+    goHome();
+  });
+
+
+  // ================= ACCOUNT & CLOUD SAVE (Login Google) =================
+  let cloudUser = null;
+  let syncState = 'idle';
+  let saveTimer = null;
+  const G_LOGO = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+  const escHtml = (t) => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const SYNC_TEXT = {
+    idle: '☁️ Terhubung',
+    syncing: '⏳ Menyimpan ke akun…',
+    saved: '☁️ Progres tersimpan online',
+    error: '⚠️ Gagal simpan, dicoba lagi nanti',
+    offline: '📴 Offline — tersimpan di perangkat'
+  };
+
+  function persist() {
+    saveData.settings = { sound: soundOn, diff: cpuDifficulty };
+    writeSave(saveData);
+    if (cloudUser && window.CloudSave) {
+      clearTimeout(saveTimer);
+      setSync('syncing');
+      saveTimer = setTimeout(async () => {
+        try { await window.CloudSave.save(saveData); setSync('saved'); }
+        catch (e) { console.warn('Simpan online gagal', e); setSync(navigator.onLine ? 'error' : 'offline'); }
+      }, 400);
+    }
+    renderAccount();
+  }
+
+  function setSync(state) {
+    syncState = state;
+    const el = $('acc-sync');
+    if (el) el.textContent = SYNC_TEXT[state] || '';
+  }
+
+  function applySettings() {
+    if (saveData.settings) {
+      soundOn = saveData.settings.sound;
+      cpuDifficulty = saveData.settings.diff;
+    }
+    $('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+    $('home-diff-row').querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === cpuDifficulty));
+  }
+
+  function renderAccount() {
+    const box = $('account-box');
+    if (!box) return;
+    const C = window.CloudSave;
+    const st = saveData.stats;
+    const statsLine = `🏆 ${st.wins} menang • 🗺️ Stage ${saveData.advStage}/${ADV_TOTAL}${saveData.bossUnlocked ? ' • 👑' : ''}`;
+    if (C && !C.ready) {
+      box.className = 'account-box';
+      box.innerHTML = `<div class="acc-avatar guest">⏳</div><div class="acc-info"><div class="acc-name">Memeriksa akun…</div><div class="acc-stats">${statsLine}</div></div>`;
+      return;
+    }
+    if (cloudUser) {
+      const initial = escHtml((cloudUser.name || 'P').trim().charAt(0).toUpperCase());
+      const avatar = cloudUser.photo
+        ? `<img class="acc-avatar" src="${escHtml(cloudUser.photo)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;acc-avatar&quot;>${initial}</div>'">`
+        : `<div class="acc-avatar">${initial}</div>`;
+      box.className = 'account-box signed';
+      box.innerHTML = `${avatar}
+        <div class="acc-info">
+          <div class="acc-name">${escHtml(cloudUser.name || 'Pemain')}</div>
+          <div class="acc-sub" id="acc-sync">${SYNC_TEXT[syncState]}</div>
+          <div class="acc-stats">${statsLine}</div>
+        </div>
+        <button type="button" class="acc-btn" id="btn-logout">Keluar</button>`;
+    } else {
+      box.className = 'account-box';
+      box.innerHTML = `<div class="acc-avatar guest">👤</div>
+        <div class="acc-info">
+          <div class="acc-name">Tamu</div>
+          <div class="acc-sub">Progres hanya di HP ini</div>
+          <div class="acc-stats">${statsLine}</div>
+        </div>
+        <button type="button" class="gsi-btn" id="btn-login">${G_LOGO}<span>Masuk</span></button>`;
+    }
+  }
+
+  function showNotice(title, msg, badge = 'INFO', actions = '') {
+    $('notice-actions').innerHTML = actions;
+    $('notice-badge').textContent = badge;
+    $('notice-title').textContent = title;
+    $('notice-msg').textContent = msg;
+    $('notice-modal').classList.add('show');
+  }
+
+  const UA = navigator.userAgent;
+  const IS_ANDROID = /Android/i.test(UA);
+  const IN_APP_BROWSER = /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|TikTok|musical_ly|Snapchat|Twitter|GSA\/|; wv\)/i.test(UA) ||
+    (/(iPhone|iPad|iPod)/i.test(UA) && /AppleWebKit/i.test(UA) && !/Safari/i.test(UA));
+  const GAME_URL = location.href.split('#')[0].split('?')[0];
+
+  function openInBrowserActions() {
+    const chromeIntent = 'intent://' + GAME_URL.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+    return (IS_ANDROID ? `<a class="primary" href="${chromeIntent}">🌐 Buka di Chrome</a>` : '') +
+      `<button type="button" id="btn-copy-link">📋 Salin Link Game</button>`;
+  }
+
+  async function doLogin() {
+    const C = window.CloudSave;
+    if (!C || !C.configured) {
+      showNotice('Login Google belum aktif', 'Pemilik game perlu mengisi FIREBASE_CONFIG di file ini (lihat panduan pemasangan). Sementara itu, progres tetap tersimpan di perangkat ini.', '⚙️ PENGATURAN');
+      return;
+    }
+    if (C.loadError) {
+      showNotice('Layanan login tidak termuat', 'Periksa koneksi internet, lalu muat ulang halaman.', '📴 OFFLINE');
+      return;
+    }
+    if (IN_APP_BROWSER) {
+      showNotice('Buka di Chrome / Safari', IS_ANDROID
+        ? 'Google tidak mengizinkan login dari browser di dalam aplikasi (WhatsApp, Instagram, dll). Ketuk "Buka di Chrome" di bawah, lalu tekan Masuk lagi.'
+        : 'Google tidak mengizinkan login dari browser di dalam aplikasi (WhatsApp, Instagram, dll). Salin link di bawah, buka Safari, tempel link-nya, lalu tekan Masuk lagi.',
+        '🌐 BROWSER', openInBrowserActions());
+      return;
+    }
+    try {
+      await C.signIn();
+    } catch (e) {
+      const code = (e && e.code) || '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+      if (code === 'auth/popup-blocked') {
+        showNotice('Jendela login terblokir', 'Browser menahan jendela login Google. Ketuk Masuk sekali lagi; jika masih terblokir, izinkan pop-up untuk situs ini di pengaturan browser.', '🔐 LOGIN');
+      } else if (code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/web-storage-unsupported') {
+        showNotice('Browser tidak mendukung login', 'Buka game ini di Chrome atau Safari biasa (bukan mode samaran / browser aplikasi), lalu tekan Masuk lagi.', '🌐 BROWSER', openInBrowserActions());
+      } else if (code === 'auth/unauthorized-domain') {
+        showNotice('Domain belum diizinkan', 'Alamat situs ini belum didaftarkan di Firebase Console › Authentication › Settings › Authorized domains.', '⚙️ PENGATURAN');
+      } else if (code === 'auth/network-request-failed') {
+        showNotice('Koneksi terputus', 'Login butuh internet. Coba lagi saat sinyal stabil.', '📴 OFFLINE');
+      } else {
+        showNotice('Login gagal', 'Terjadi kendala saat masuk dengan Google. Coba lagi sebentar lagi.' + (code ? ' (kode: ' + code + ')' : ''), '⚠️ GAGAL');
+        console.warn('Login error', e);
+      }
+    }
+  }
+
+  async function doLogout() {
+    if (!confirm('Keluar dari akun Google? Progresmu tetap aman tersimpan online.')) return;
+    try { await window.CloudSave.signOut(); } catch (e) { console.warn(e); }
+  }
+
+  async function onCloudUser(u) {
+    const prevUid = cloudUser && cloudUser.uid;
+    cloudUser = u;
+    if (u && u.uid !== prevUid) {
+      setSync('syncing');
+      renderAccount();
+      try {
+        const remote = await window.CloudSave.load();
+        saveData = mergeSaves(saveData, remote);
+        applySettings();
+        writeSave(saveData);
+        await window.CloudSave.save(saveData);
+        syncState = 'saved';
+      } catch (e) {
+        console.warn('Sinkron gagal', e);
+        syncState = navigator.onLine ? 'error' : 'offline';
+      }
+      if (screens.home.classList.contains('active')) renderHome();
+      if (screens.select.classList.contains('active')) renderSelect();
+    } else if (!u && prevUid) {
+      // Signed out: clear this device so the next player starts fresh. The account keeps its cloud copy.
+      saveData = defaultSave();
+      writeSave(saveData);
+      syncState = 'idle';
+      renderHome();
+    }
+    renderAccount();
+  }
+
+  function bindCloud() {
+    if (!window.CloudSave || bindCloud.done) return;
+    bindCloud.done = true;
+    window.CloudSave.onUser(onCloudUser);
+    renderAccount();
+  }
+
+  $('account-box').addEventListener('click', (e) => {
+    if (e.target.closest('#btn-login')) { SFX.click(); doLogin(); }
+    else if (e.target.closest('#btn-logout')) { SFX.click(); doLogout(); }
+  });
+  $('notice-actions').addEventListener('click', async (e) => {
+    if (!e.target.closest('#btn-copy-link')) return;
+    const b = e.target.closest('#btn-copy-link');
+    try { await navigator.clipboard.writeText(GAME_URL); b.textContent = '✅ Link tersalin!'; }
+    catch (err) { b.textContent = GAME_URL; }
+  });
+  $('btn-notice-ok').addEventListener('click', () => { SFX.click(); $('notice-modal').classList.remove('show'); });
+  window.addEventListener('online', () => { if (cloudUser) persist(); });
+
+
+  // ===== Scroll hint for screens taller than the phone =====
+  function updateScrollHint() {
+    const scr = document.querySelector('.screen.active');
+    const hint = $('scroll-hint');
+    if (!scr || !hint) return;
+    const more = scr.scrollHeight - scr.clientHeight - scr.scrollTop > 24;
+    hint.classList.toggle('show', more && scr.id !== 'screen-home');
+  }
+  document.querySelectorAll('.screen').forEach(sc => sc.addEventListener('scroll', updateScrollHint, { passive: true }));
+  window.addEventListener('resize', updateScrollHint);
+  new MutationObserver(updateScrollHint).observe(document.getElementById('app'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+  setTimeout(updateScrollHint, 300);
+  // ================= INIT =================
+  initBubbles();
+  applySettings();
+  renderHome();
+  renderAccount();
+  if (window.CloudSave) bindCloud(); else window.addEventListener('cloudsave', bindCloud);
+})();
+</script>
+
+<!--
+  ☁️ LOGIN GOOGLE & SIMPAN PROGRES ONLINE (Firebase)
+  1. console.firebase.google.com → Add project (gratis, paket Spark).
+  2. Build › Authentication › Get started › Sign-in method › aktifkan "Google".
+  3. Build › Firestore Database › Create database (mode production), lalu tempel Rules di bawah.
+  4. Project settings › Your apps › tambah Web app (</>) → salin firebaseConfig ke FIREBASE_CONFIG di bawah.
+  5. Authentication › Settings › Authorized domains → tambahkan domain tempat game ini di-host.
+  Firestore Rules:
+    rules_version = '2';
+    service cloud.firestore {
+      match /databases/{database}/documents {
+        match /players/{uid} {
+          allow read: if request.auth != null && request.auth.uid == uid;
+          allow write: if request.auth != null && request.auth.uid == uid
+                       && request.resource.data.advStage is int
+                       && request.resource.data.advStage >= 0 && request.resource.data.advStage <= 50;
+        }
+      }
+    }
+-->
+<script type="module">
+  // ===== ISI DI SINI: salin dari Firebase Console › Project settings › Your apps =====
+  // Kunci web Firebase memang publik (aman ditaruh di kode); data dilindungi Firestore Rules + Authorized domains.
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAD_OVPZ-8QN5K4XM3Ye2VVhrd4tAUPWFI",
+    authDomain: "duel-sea-animals.firebaseapp.com",
+    projectId: "duel-sea-animals",
+    appId: "1:198138811872:web:7c6dd5c52695b8947b8785"
+  };
+  // ==================================================================================
+
+  const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const configured = !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.authDomain);
+  const listeners = [];
+  const Cloud = {
+    configured,
+    ready: false,
+    loadError: false,
+    user: null,
+    onUser(cb) { listeners.push(cb); if (this.ready) cb(this.user); },
+    signIn: async () => { throw Object.assign(new Error('not-ready'), { code: 'not-ready' }); },
+    signOut: async () => {},
+    load: async () => null,
+    save: async () => {}
+  };
+  const emit = () => listeners.forEach(cb => { try { cb(Cloud.user); } catch (e) { console.error(e); } });
+  window.CloudSave = Cloud;
+  window.dispatchEvent(new Event('cloudsave'));
+
+  if (!configured) {
+    Cloud.ready = true;
+    emit();
+  } else {
+    try {
+      const [{ initializeApp }, A, F] = await Promise.all([
+        import(SDK + 'firebase-app.js'),
+        import(SDK + 'firebase-auth.js'),
+        import(SDK + 'firebase-firestore.js')
+      ]);
+      const app = initializeApp(FIREBASE_CONFIG);
+      const auth = A.getAuth(app);
+      const db = F.getFirestore(app);
+      const provider = new A.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+
+      Cloud.signIn = async () => {
+        // Popup only: redirect login breaks on modern mobile browsers when the site and authDomain differ.
+        await A.signInWithPopup(auth, provider);
+      };
+      Cloud.signOut = () => A.signOut(auth);
+      Cloud.load = async () => {
+        if (!auth.currentUser) return null;
+        const snap = await F.getDoc(F.doc(db, 'players', auth.currentUser.uid));
+        return snap.exists() ? snap.data() : null;
+      };
+      Cloud.save = async (data) => {
+        if (!auth.currentUser) return;
+        // Only game progress is stored — no email or personal data.
+        const clean = {
+          advStage: data.advStage,
+          bossUnlocked: !!data.bossUnlocked,
+          stats: data.stats,
+          settings: data.settings || null,
+          updatedAt: F.serverTimestamp()
+        };
+        await F.setDoc(F.doc(db, 'players', auth.currentUser.uid), clean, { merge: true });
+      };
+
+      A.onAuthStateChanged(auth, (u) => {
+        Cloud.user = u ? { uid: u.uid, name: u.displayName || 'Pemain', photo: u.photoURL || '' } : null;
+        Cloud.ready = true;
+        emit();
+      });
+    } catch (e) {
+      console.warn('Firebase gagal dimuat:', e);
+      Cloud.loadError = true;
+      Cloud.ready = true;
+      emit();
+    }
+  }
+</script>
+</body>
+</html>
